@@ -18,6 +18,11 @@
     gap: var(--knurl-space-1);
     font-size: var(--knurl-text-sm-size);
     line-height: var(--knurl-text-sm-line);
+}
+
+/* Set explicitly, not just inherited from the row above, so every label renders identically
+   regardless of whether that row also has an info disclosure sitting next to it. */
+.knurl-stat-row__label-text {
     color: var(--knurl-color-muted);
 }
 
@@ -41,14 +46,20 @@
     display: inline-block;
 }
 
+/* 16px visual glyph box, expanded to a 44x44px minimum touch target purely via padding
+   (content-box sizing: 16px content + 14px padding each side = 44px) so the glyph itself
+   never scales up and the tap area still works with gloves on. */
 .knurl-stat-row__info summary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: content-box;
     width: 16px;
     height: 16px;
+    padding: 14px;
     border-radius: var(--knurl-radius-sm);
     border: var(--knurl-elevation-1-border);
+    color: var(--knurl-color-muted);
     font-size: var(--knurl-text-xs-size);
     line-height: 1;
     cursor: pointer;
