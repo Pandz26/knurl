@@ -1,4 +1,8 @@
-@inherits LayoutComponentBase
+@* Not a Blazor layout — an ordinary wrapper component. Each tool app's own thin
+   MainLayout (which does inherit LayoutComponentBase and is what the router
+   registers as DefaultLayout / @layout) renders its @Body inside this via
+   ChildContent. Keeping it this way, everywhere, avoids colliding with
+   LayoutComponentBase's own Body parameter. *@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
@@ -28,13 +32,15 @@
     </header>
 
     <main class="knurl-shell__main">
-        @Body
+        @ChildContent
     </main>
 </div>
 
 @code {
     /// <summary>The current tool's name, shown next to the brand mark. Optional.</summary>
     [Parameter] public string? Title { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private IJSObjectReference? _module;
     private string _theme = "dark";
