@@ -1,0 +1,41 @@
+.knurl-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--knurl-space-2);
+    border-radius: var(--knurl-radius-sm);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-xs-size);
+    line-height: var(--knurl-text-md-line);
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+
+.knurl-badge--neutral {
+    background: var(--knurl-color-surface-alt);
+    color: var(--knurl-color-muted);
+}
+
+.knurl-badge--pass {
+    background: transparent;
+    color: var(--knurl-color-pass);
+    border-color: var(--knurl-color-pass);
+}
+
+.knurl-badge--warn {
+    background: transparent;
+    color: var(--knurl-color-warn);
+    border-color: var(--knurl-color-warn);
+}
+
+.knurl-badge--fail {
+    background: transparent;
+    color: var(--knurl-color-fail);
+    border-color: var(--knurl-color-fail);
+}
+
+.knurl-badge--info {
+    background: transparent;
+    color: var(--knurl-color-accent);
+    border-color: var(--knurl-color-accent);
+}

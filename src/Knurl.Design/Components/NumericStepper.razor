@@ -1,0 +1,64 @@
+<div class="knurl-stepper">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="knurl-stepper__label" for="@_id">@Label</label>
+    }
+    <div class="knurl-stepper__control">
+        <button type="button" class="knurl-stepper__btn" @onclick="Decrement" disabled="@Disabled" aria-label="Decrease">&#8722;</button>
+        <input id="@_id"
+               class="knurl-stepper__input"
+               type="text"
+               inputmode="decimal"
+               placeholder="@Placeholder"
+               value="@FormattedValue"
+               disabled="@Disabled"
+               @onchange="OnInputChanged"
+               @attributes="AdditionalAttributes" />
+        <button type="button" class="knurl-stepper__btn" @onclick="Increment" disabled="@Disabled" aria-label="Increase">+</button>
+    </div>
+</div>
+
+@code {
+    private readonly string _id = $"knurl-stepper-{Guid.NewGuid():N}";
+
+    [Parameter] public double? Value { get; set; }
+    [Parameter] public EventCallback<double?> ValueChanged { get; set; }
+    [Parameter] public double? Min { get; set; }
+    [Parameter] public double? Max { get; set; }
+    [Parameter] public double Step { get; set; } = 1;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string FormattedValue => Value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    private Task Increment() => SetValue(Clamp((Value ?? 0) + Step));
+
+    private Task Decrement() => SetValue(Clamp((Value ?? 0) - Step));
+
+    private double Clamp(double value)
+    {
+        if (Min is double min && value < min) value = min;
+        if (Max is double max && value > max) value = max;
+        return value;
+    }
+
+    private Task OnInputChanged(ChangeEventArgs e)
+    {
+        string? text = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(text)) return SetValue(null);
+
+        return double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsed)
+            ? SetValue(Clamp(parsed))
+            : SetValue(Value); // reject unparsable input, keep the previous value
+    }
+
+    private async Task SetValue(double? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

@@ -1,0 +1,66 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="knurl-shell">
+    <header class="knurl-shell__header">
+        <a class="knurl-shell__brand" href="." aria-label="Knurl">
+            <svg class="knurl-shell__mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
+                <defs>
+                    <pattern id="knurl-shell-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+                        <rect x="1" y="1" width="4" height="4" transform="rotate(45 3 3)" fill="currentColor" />
+                    </pattern>
+                </defs>
+                <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3" />
+                <circle cx="32" cy="32" r="26" fill="url(#knurl-shell-grid)" />
+            </svg>
+            <span class="knurl-shell__wordmark">knurl</span>
+        </a>
+
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <span class="knurl-shell__title">@Title</span>
+        }
+
+        <button type="button" class="knurl-shell__theme-toggle" @onclick="ToggleTheme">
+            @(_theme == "light" ? "Dark mode" : "Light mode")
+        </button>
+    </header>
+
+    <main class="knurl-shell__main">
+        @Body
+    </main>
+</div>
+
+@code {
+    /// <summary>The current tool's name, shown next to the brand mark. Optional.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private IJSObjectReference? _module;
+    private string _theme = "dark";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Knurl.Design/js/theme.js");
+        _theme = await _module.InvokeAsync<string>("initTheme");
+        StateHasChanged();
+    }
+
+    private async Task ToggleTheme()
+    {
+        if (_module is null) return;
+
+        _theme = _theme == "light" ? "dark" : "light";
+        await _module.InvokeVoidAsync("setTheme", _theme);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            await _module.DisposeAsync();
+        }
+    }
+}

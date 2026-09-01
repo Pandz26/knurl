@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Knurl.SpokeTension.Core\Knurl.SpokeTension.Core.csproj" />
+    <ProjectReference Include="..\Knurl.Design\Knurl.Design.csproj" />
   </ItemGroup>
 
 </Project>

@@ -10,7 +10,7 @@ look from the same design tokens.
 
 | App | What it does | Status |
 |---|---|---|
-| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator — independent left/right analysis, meter-reading or direct-kgf entry, pass/fail against a configurable tolerance | In progress — Core calculation library and app scaffold are in; calculator UI is next |
+| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator — independent left/right analysis, meter-reading or direct-kgf entry, pass/fail against a configurable tolerance, plus wheel-geometry-aware advisories (see [`docs/wheel-theory.md`](./docs/wheel-theory.md)) | In progress — Core calculation library and the shared Design library are in; calculator UI is next |
 
 ## Brand
 
@@ -26,7 +26,7 @@ brand/                              Design tokens, brand guide, logo/favicon SVG
 docs/                                Per-app documentation
 src/Knurl.SpokeTension.Core/         Plain class library: conversion maths and domain model, no UI refs
 src/Knurl.SpokeTension/              Blazor WASM app (standalone, offline-capable PWA)
-src/Knurl.Design/                    Razor class library for shared branded components (coming soon)
+src/Knurl.Design/                    Razor class library: token stylesheet, layout shell, shared UI primitives
 tests/Knurl.SpokeTension.Core.Tests/ xUnit tests for the Core library
 .github/workflows/                   CI (test on push/PR) and CD (publish to GitHub Pages on merge to main)
 ```

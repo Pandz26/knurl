@@ -1,0 +1,103 @@
+﻿/* GENERATED FILE - do not hand-edit.
+ * Source of truth: brand/tokens.json
+ * Regenerate with: powershell -File brand/generate-tokens-css.ps1
+ */
+
+:root {
+  /* dark palette (default - Knurl is dark-mode-first) */
+  --knurl-color-primary: #FF7A1A;
+  --knurl-color-accent: #35C4B8;
+  --knurl-color-surface: #15171B;
+  --knurl-color-surface-alt: #1F2226;
+  --knurl-color-text: #F4F5F7;
+  --knurl-color-muted: #9AA0AC;
+  --knurl-color-pass: #3FB27F;
+  --knurl-color-warn: #E8C547;
+  --knurl-color-fail: #E5484D;
+  --knurl-elevation-1-border: 1px solid rgba(255,255,255,0.08);
+  --knurl-elevation-1-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --knurl-elevation-2-border: 1px solid rgba(255,255,255,0.12);
+  --knurl-elevation-2-shadow: 0 8px 24px rgba(0,0,0,0.5);
+
+  /* theme-independent */
+  --knurl-color-brand-mark: #FF7A1A;
+  --knurl-font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --knurl-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --knurl-text-xs-size: 11px;
+  --knurl-text-xs-line: 14px;
+  --knurl-text-sm-size: 13px;
+  --knurl-text-sm-line: 18px;
+  --knurl-text-base-size: 16px;
+  --knurl-text-base-line: 22px;
+  --knurl-text-md-size: 18px;
+  --knurl-text-md-line: 24px;
+  --knurl-text-lg-size: 22px;
+  --knurl-text-lg-line: 28px;
+  --knurl-text-xl-size: 28px;
+  --knurl-text-xl-line: 32px;
+  --knurl-text-2xl-size: 36px;
+  --knurl-text-2xl-line: 40px;
+  --knurl-space-1: 4px;
+  --knurl-space-2: 8px;
+  --knurl-space-3: 12px;
+  --knurl-space-4: 16px;
+  --knurl-space-5: 24px;
+  --knurl-space-6: 32px;
+  --knurl-space-7: 48px;
+  --knurl-space-8: 64px;
+  --knurl-radius-sm: 2px;
+  --knurl-radius-md: 4px;
+  --knurl-radius-lg: 8px;
+}
+
+/* Light palette: applied when the system prefers light and the user hasn't forced dark. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+  --knurl-color-primary: #D9600A;
+  --knurl-color-accent: #1F8F86;
+  --knurl-color-surface: #F6F5F3;
+  --knurl-color-surface-alt: #EAE7E1;
+  --knurl-color-text: #16181B;
+  --knurl-color-muted: #5B6270;
+  --knurl-color-pass: #1F8F52;
+  --knurl-color-warn: #9A6B00;
+  --knurl-color-fail: #C22F35;
+  --knurl-elevation-1-border: 1px solid rgba(0,0,0,0.08);
+  --knurl-elevation-1-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  --knurl-elevation-2-border: 1px solid rgba(0,0,0,0.12);
+  --knurl-elevation-2-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+}
+
+/* Explicit overrides win regardless of system preference. */
+:root[data-theme="light"] {
+  --knurl-color-primary: #D9600A;
+  --knurl-color-accent: #1F8F86;
+  --knurl-color-surface: #F6F5F3;
+  --knurl-color-surface-alt: #EAE7E1;
+  --knurl-color-text: #16181B;
+  --knurl-color-muted: #5B6270;
+  --knurl-color-pass: #1F8F52;
+  --knurl-color-warn: #9A6B00;
+  --knurl-color-fail: #C22F35;
+  --knurl-elevation-1-border: 1px solid rgba(0,0,0,0.08);
+  --knurl-elevation-1-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  --knurl-elevation-2-border: 1px solid rgba(0,0,0,0.12);
+  --knurl-elevation-2-shadow: 0 8px 24px rgba(0,0,0,0.16);
+}
+
+:root[data-theme="dark"] {
+  --knurl-color-primary: #FF7A1A;
+  --knurl-color-accent: #35C4B8;
+  --knurl-color-surface: #15171B;
+  --knurl-color-surface-alt: #1F2226;
+  --knurl-color-text: #F4F5F7;
+  --knurl-color-muted: #9AA0AC;
+  --knurl-color-pass: #3FB27F;
+  --knurl-color-warn: #E8C547;
+  --knurl-color-fail: #E5484D;
+  --knurl-elevation-1-border: 1px solid rgba(255,255,255,0.08);
+  --knurl-elevation-1-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --knurl-elevation-2-border: 1px solid rgba(255,255,255,0.12);
+  --knurl-elevation-2-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}

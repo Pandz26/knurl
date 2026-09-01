@@ -1,8 +1,75 @@
-﻿@page "/"
+@page "/"
 
 <PageTitle>Knurl — Spoke Tension</PageTitle>
 
-<h1>Knurl — Spoke Tension</h1>
+<h1>Knurl.Design component preview</h1>
+<p>
+    This page exists to review the shared Design library before the real calculator UI is built
+    on top of it &mdash; it isn't the app itself. Every control below comes from
+    <code>Knurl.Design</code> and is styled purely from <code>brand/tokens.json</code>.
+</p>
 
-<p>The calculator UI lands here in a follow-up step. This placeholder exists so CI, the
-GitHub Pages deploy, and the PWA/offline setup have a real app to build against.</p>
+<section>
+    <h2>Buttons</h2>
+    <div style="display:flex; gap: var(--knurl-space-3); flex-wrap: wrap;">
+        <Button Variant="ButtonVariant.Primary">Primary</Button>
+        <Button Variant="ButtonVariant.Secondary">Secondary</Button>
+        <Button Variant="ButtonVariant.Ghost">Ghost</Button>
+        <Button Variant="ButtonVariant.Danger">Danger</Button>
+        <Button Variant="ButtonVariant.Primary" Disabled="true">Disabled</Button>
+    </div>
+</section>
+
+<section>
+    <h2>Badges</h2>
+    <div style="display:flex; gap: var(--knurl-space-2); flex-wrap: wrap;">
+        <Badge Variant="BadgeVariant.Neutral">Neutral</Badge>
+        <Badge Variant="BadgeVariant.Pass">Pass</Badge>
+        <Badge Variant="BadgeVariant.Warn">Warn</Badge>
+        <Badge Variant="BadgeVariant.Fail">Fail</Badge>
+        <Badge Variant="BadgeVariant.Info">Info</Badge>
+    </div>
+</section>
+
+<section>
+    <h2>Numeric stepper</h2>
+    <div style="max-width: 220px;">
+        <NumericStepper Label="Example count" @bind-Value="_stepperValue" Min="0" Max="48" Step="1" />
+    </div>
+    <p>Value: @(_stepperValue?.ToString() ?? "(empty)")</p>
+</section>
+
+<section>
+    <h2>Select</h2>
+    <div style="max-width: 260px;">
+        <Select TValue="string" Label="Example choice" Options="_selectOptions" Value="_selectValue" ValueChanged="OnSelectChanged" />
+    </div>
+    <p>Value: @_selectValue</p>
+</section>
+
+<section>
+    <h2>Stat row</h2>
+    <div style="max-width: 320px;">
+        <StatRow Label="Example stat" Unit="kgf">
+            <Value>105.2</Value>
+            <InfoContent>This is where a one-or-two-sentence explanation goes, revealed on tap or click — not a hover-only tooltip.</InfoContent>
+        </StatRow>
+        <StatRow Label="Another stat" Unit="%">
+            <Value>62</Value>
+        </StatRow>
+    </div>
+</section>
+
+@code {
+    private double? _stepperValue = 32;
+    private string _selectValue = "b";
+
+    private readonly List<SelectOption<string>> _selectOptions =
+    [
+        new("a", "Option A"),
+        new("b", "Option B"),
+        new("c", "Option C"),
+    ];
+
+    private void OnSelectChanged(string? value) => _selectValue = value ?? "";
+}
