@@ -8,27 +8,29 @@
 
 <div class="knurl-shell">
     <header class="knurl-shell__header">
-        <a class="knurl-shell__brand" href="." aria-label="Knurl">
-            <svg class="knurl-shell__mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
-                <defs>
-                    <pattern id="knurl-shell-grid" width="8" height="8" patternUnits="userSpaceOnUse">
-                        <rect x="1" y="1" width="4" height="4" transform="rotate(45 3 3)" fill="currentColor" />
-                    </pattern>
-                </defs>
-                <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3" />
-                <circle cx="32" cy="32" r="26" fill="url(#knurl-shell-grid)" />
-            </svg>
-            <span class="knurl-shell__wordmark">knurl</span>
-        </a>
+        <div class="knurl-shell__header-inner">
+            <a class="knurl-shell__brand" href="." aria-label="Knurl">
+                <svg class="knurl-shell__mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
+                    <defs>
+                        <pattern id="knurl-shell-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+                            <rect x="1" y="1" width="4" height="4" transform="rotate(45 3 3)" fill="currentColor" />
+                        </pattern>
+                    </defs>
+                    <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3" />
+                    <circle cx="32" cy="32" r="26" fill="url(#knurl-shell-grid)" />
+                </svg>
+                <span class="knurl-shell__wordmark">knurl</span>
+            </a>
 
-        @if (!string.IsNullOrEmpty(Title))
-        {
-            <span class="knurl-shell__title">@Title</span>
-        }
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <span class="knurl-shell__title">@Title</span>
+            }
 
-        <button type="button" class="knurl-shell__theme-toggle" @onclick="ToggleTheme">
-            @(_theme == "light" ? "Dark mode" : "Light mode")
-        </button>
+            <button type="button" class="knurl-shell__theme-toggle" @onclick="ToggleTheme">
+                @(_theme == "light" ? "Dark mode" : "Light mode")
+            </button>
+        </div>
     </header>
 
     <main class="knurl-shell__main">
