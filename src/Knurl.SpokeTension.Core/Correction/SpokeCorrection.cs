@@ -13,8 +13,9 @@ public sealed record SpokeCorrection(
     double? Turns,
     CorrectionDirection Direction,
     string? Display,
-    string? UnavailableReason)
+    string? UnavailableReason,
+    CorrectionTargetBasis? Basis)
 {
     public static SpokeCorrection Unavailable(int spokeIndex, WheelSide side, string reason) =>
-        new(spokeIndex, side, false, null, CorrectionDirection.None, null, reason);
+        new(spokeIndex, side, false, null, CorrectionDirection.None, null, reason, null);
 }

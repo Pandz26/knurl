@@ -85,6 +85,27 @@ public class WheelAdvisorTests
     }
 
     [Fact]
+    public void DishDivergenceWarning_DoesNotFireWhileEitherSideIsOnlyPartiallyFilled()
+    {
+        var hub = new HubGeometry(CenterToFlangeLeftMm: 20, CenterToFlangeRightMm: 20, FlangePcdMm: 45, SpokeHoleCount: 16); // expected ratio 100%
+
+        // Wildly diverging ratio (200%), but the right side only has 1 of 16 spokes entered —
+        // its mean isn't trustworthy yet, so the warning must not fire.
+        var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf, Hub = hub };
+        build.Left.Readings.AddRange(Enumerable.Repeat<double?>(100.0, 16));
+        build.Right.Readings.Add(50.0); // only 1 of 16
+
+        var advisories = WheelAdvisor.GetAdvisories(build, WheelAnalyzer.Analyze(build, null));
+
+        Assert.DoesNotContain(advisories, a => a.Code == "dish-divergence");
+
+        // Filling the rest of the right side at the same value should let it fire.
+        build.Right.Readings.AddRange(Enumerable.Repeat<double?>(50.0, 15));
+        var fullAdvisories = WheelAdvisor.GetAdvisories(build, WheelAnalyzer.Analyze(build, null));
+        Assert.Contains(fullAdvisories, a => a.Code == "dish-divergence");
+    }
+
+    [Fact]
     public void DishDivergenceWarning_DoesNotFireWithoutHubGeometry()
     {
         var build = UniformBuild(16, 200, 50); // wildly diverges, but no Hub set

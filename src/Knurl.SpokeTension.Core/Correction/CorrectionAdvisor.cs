@@ -4,8 +4,8 @@ using Knurl.SpokeTension.Core.Domain;
 namespace Knurl.SpokeTension.Core.Correction;
 
 /// <summary>
-/// Estimates the nipple-turn correction to bring a spoke to its side's mean tension, from
-/// ΔT ≈ (A·E/L)·Δx (Hooke's law for the spoke as an elastic rod), scaled by a real-world
+/// Estimates the nipple-turn correction to bring a spoke to its side's resolved target tension,
+/// from ΔT ≈ (A·E/L)·Δx (Hooke's law for the spoke as an elastic rod), scaled by a real-world
 /// efficiency factor since actual tension change per turn is consistently smaller than the ideal
 /// -elastic model predicts (spoke bedding, elbow seating, rim deflection, thread compliance —
 /// see docs/wheel-theory.md). Always an estimate; never treat the output as exact.
@@ -18,6 +18,25 @@ public static class CorrectionAdvisor
     public const double KgfToNewtons = 9.80665;
     public const double MmPerInch = 25.4;
 
+    /// <summary>
+    /// Decides what a side's spoke corrections should aim for. Correcting every spoke toward the
+    /// side's own mean would leave a systematically under- or over-tensioned side exactly where it
+    /// started, so: if the mean already sits inside the selected target window, corrections even
+    /// the side out around that mean; otherwise they aim at the window's midpoint, pulling the
+    /// whole side toward it.
+    /// </summary>
+    public static (double TargetKgf, CorrectionTargetBasis Basis) ResolveTarget(SideAnalysis sideAnalysis, TargetWindow targetWindow)
+    {
+        ArgumentNullException.ThrowIfNull(sideAnalysis);
+        ArgumentNullException.ThrowIfNull(targetWindow);
+
+        if (!sideAnalysis.IsMeanOutsideTargetWindow)
+            return (sideAnalysis.MeanKgf, CorrectionTargetBasis.SideMean);
+
+        double midpoint = (targetWindow.MinKgf + targetWindow.MaxKgf) / 2.0;
+        return (midpoint, CorrectionTargetBasis.TargetWindowMidpoint);
+    }
+
     public static SpokeCorrection Estimate(
         int spokeIndex,
         WheelSide side,
@@ -26,7 +45,8 @@ public static class CorrectionAdvisor
         double? spokeLengthMm,
         double? thinSectionDiameterMm,
         double threadPitchTpi,
-        double efficiency)
+        double efficiency,
+        CorrectionTargetBasis basis)
     {
         if (threadPitchTpi <= 0) throw new ArgumentOutOfRangeException(nameof(threadPitchTpi), threadPitchTpi, "Thread pitch must be positive.");
         if (efficiency <= 0) throw new ArgumentOutOfRangeException(nameof(efficiency), efficiency, "Efficiency factor must be positive.");
@@ -48,10 +68,12 @@ public static class CorrectionAdvisor
         double rawTurns = physicalDeltaXMm / pitchMmPerTurn;
 
         var (rounded, direction, display) = TurnFormatter.Format(rawTurns);
-        return new SpokeCorrection(spokeIndex, side, true, rounded, direction, display, null);
+        return new SpokeCorrection(spokeIndex, side, true, rounded, direction, display, null, basis);
     }
 
-    /// <summary>Estimates corrections for every spoke on one side, targeting that side's own mean.</summary>
+    /// <summary>Estimates corrections for every spoke on one side, targeting the resolved target
+    /// (see <see cref="ResolveTarget"/>) — the side's own mean if it's within the target window,
+    /// otherwise the window's midpoint.</summary>
     public static IReadOnlyList<SpokeCorrection> EstimateForSide(
         SpokeBuild build,
         WheelSide side,
@@ -61,6 +83,8 @@ public static class CorrectionAdvisor
     {
         ArgumentNullException.ThrowIfNull(build);
         ArgumentNullException.ThrowIfNull(sideAnalysis);
+
+        var (targetKgf, basis) = ResolveTarget(sideAnalysis, build.TargetWindow);
 
         var results = new List<SpokeCorrection>(sideAnalysis.Spokes.Count);
         foreach (var spoke in sideAnalysis.Spokes)
@@ -75,11 +99,12 @@ public static class CorrectionAdvisor
                 spoke.Index,
                 side,
                 currentKgf,
-                sideAnalysis.MeanKgf,
+                targetKgf,
                 spokeLengthMm,
                 thinSectionDiameterMm,
                 build.ThreadPitchTpi,
-                build.CorrectionEfficiency));
+                build.CorrectionEfficiency,
+                basis));
         }
 
         return results;

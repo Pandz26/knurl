@@ -13,8 +13,25 @@ public class TensionTargetPresetCatalogTests
               "displayName": "Rim-brake alloy clincher",
               "minKgf": 90,
               "maxKgf": 120,
-              "source": "Wheelbuilding convention (rule of thumb) — not a manufacturer specification.",
+              "source": "Some Manufacturer's technical manual.",
+              "sourceUrl": "https://example.com/technical-manual.pdf",
               "note": "Always defer to the rim manufacturer's stated maximum tension."
+            }
+          ]
+        }
+        """;
+
+    private const string StubJson = """
+        {
+          "presets": [
+            {
+              "id": "carbon-clincher",
+              "displayName": "Carbon clincher",
+              "minKgf": null,
+              "maxKgf": null,
+              "source": "No figures given deliberately — carbon tension limits are set per rim by its layup.",
+              "sourceUrl": null,
+              "note": "Enter your rim manufacturer's stated maximum tension."
             }
           ]
         }
@@ -30,8 +47,30 @@ public class TensionTargetPresetCatalogTests
         Assert.Equal("Rim-brake alloy clincher", preset.DisplayName);
         Assert.Equal(90, preset.MinKgf);
         Assert.Equal(120, preset.MaxKgf);
-        Assert.Contains("rule of thumb", preset.Source);
+        Assert.Equal("https://example.com/technical-manual.pdf", preset.SourceUrl);
         Assert.Contains("manufacturer", preset.Note);
+    }
+
+    [Fact]
+    public void Parse_StubPresetWithNoFigures_ParsesSuccessfully()
+    {
+        var presets = TensionTargetPresetCatalog.Parse(StubJson);
+
+        var preset = Assert.Single(presets);
+        Assert.Null(preset.MinKgf);
+        Assert.Null(preset.MaxKgf);
+        Assert.Null(preset.SourceUrl);
+        Assert.Contains("layup", preset.Source);
+    }
+
+    [Fact]
+    public void Parse_OnlyOneOfMinMaxSet_Throws()
+    {
+        const string json = """
+            { "presets": [ { "id": "bad", "displayName": "Bad", "minKgf": 90, "maxKgf": null, "source": "x", "note": "x" } ] }
+            """;
+
+        Assert.Throws<ArgumentException>(() => TensionTargetPresetCatalog.Parse(json));
     }
 
     [Fact]
@@ -73,11 +112,29 @@ public class TensionTargetPresetCatalogTests
         var presets = TensionTargetPresetCatalog.Parse(json);
 
         Assert.Equal(4, presets.Count);
-        Assert.Contains(presets, p => p.Id == "rim-brake-alloy");
-        Assert.Contains(presets, p => p.Id == "disc-alloy");
-        Assert.Contains(presets, p => p.Id == "carbon-clincher");
-        Assert.Contains(presets, p => p.Id == "track");
         Assert.All(presets, p => Assert.Contains("manufacturer", p.Note, StringComparison.OrdinalIgnoreCase));
+
+        var carbon = presets.Single(p => p.Id == "carbon-clincher");
+        Assert.Null(carbon.MinKgf);
+        Assert.Null(carbon.MaxKgf);
+        Assert.Null(carbon.SourceUrl);
+
+        // Presets citing a manufacturer must link to that manufacturer's own domain.
+        var rimBrakeAlloy = presets.Single(p => p.Id == "rim-brake-alloy");
+        Assert.NotNull(rimBrakeAlloy.MinKgf);
+        Assert.NotNull(rimBrakeAlloy.SourceUrl);
+        Assert.Contains("mavic.com", rimBrakeAlloy.SourceUrl, StringComparison.OrdinalIgnoreCase);
+
+        var discAlloy = presets.Single(p => p.Id == "disc-alloy");
+        Assert.NotNull(discAlloy.MinKgf);
+        Assert.NotNull(discAlloy.SourceUrl);
+        Assert.Contains("velocityusa.com", discAlloy.SourceUrl, StringComparison.OrdinalIgnoreCase);
+
+        // No primary manufacturer source exists for the track preset — it must say so, not link to one.
+        var track = presets.Single(p => p.Id == "track");
+        Assert.NotNull(track.MinKgf);
+        Assert.Null(track.SourceUrl);
+        Assert.Contains("no primary manufacturer source", track.Source, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string FindShippedDataFile()

@@ -78,6 +78,10 @@ public static class WheelAdvisor
         if (build.Hub is not { } hub) return;
         if (analysis.LeftToRightRatioPercent is not double measured) return;
 
+        // A partial side's mean can drift far from its true value by chance. Require both sides
+        // fully entered before treating the ratio as meaningful enough to warn on.
+        if (analysis.Left.SampleCount < build.SpokeCount || analysis.Right.SampleCount < build.SpokeCount) return;
+
         double expected;
         try
         {

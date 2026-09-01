@@ -18,10 +18,19 @@ public static class TensionTargetPresetCatalog
 
         foreach (var preset in file.Presets)
         {
-            if (preset.MinKgf <= 0 || preset.MaxKgf <= 0)
-                throw new ArgumentException($"Preset '{preset.Id}' must have positive kgf values.");
-            if (preset.MinKgf >= preset.MaxKgf)
-                throw new ArgumentException($"Preset '{preset.Id}' must have MinKgf < MaxKgf.");
+            bool hasMin = preset.MinKgf.HasValue;
+            bool hasMax = preset.MaxKgf.HasValue;
+
+            if (hasMin != hasMax)
+                throw new ArgumentException($"Preset '{preset.Id}' must set both MinKgf and MaxKgf, or neither (a stub preset with no figures).");
+
+            if (hasMin)
+            {
+                if (preset.MinKgf!.Value <= 0 || preset.MaxKgf!.Value <= 0)
+                    throw new ArgumentException($"Preset '{preset.Id}' must have positive kgf values.");
+                if (preset.MinKgf.Value >= preset.MaxKgf.Value)
+                    throw new ArgumentException($"Preset '{preset.Id}' must have MinKgf < MaxKgf.");
+            }
         }
 
         return file.Presets;
