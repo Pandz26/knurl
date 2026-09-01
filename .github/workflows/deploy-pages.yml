@@ -1,0 +1,78 @@
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish Spoke Tension
+        run: dotnet publish src/Knurl.SpokeTension/Knurl.SpokeTension.csproj -c Release -o publish_output
+
+      # GitHub Pages serves this app from a project subpath
+      # (https://<user>.github.io/<repo>/), not from the domain root, so the
+      # framework's root-relative <base href="/"> and the service worker's
+      # cache-key base both need to point at that subpath instead. Locally
+      # (dotnet run) the base stays "/", which is correct for that context.
+      - name: Rewrite base href for project-subpath deployment
+        working-directory: publish_output/wwwroot
+        run: |
+          set -euo pipefail
+          REPO_NAME="${{ github.event.repository.name }}"
+          echo "Rewriting base path to /$REPO_NAME/"
+          sed -i "s|<base href=\"/\" />|<base href=\"/$REPO_NAME/\" />|" index.html
+          sed -i "s|const base = \"/\";|const base = \"/$REPO_NAME/\";|" service-worker.js
+          grep -q "/$REPO_NAME/" index.html
+          grep -q "/$REPO_NAME/" service-worker.js
+
+      # Static hosting on Pages doesn't do content-negotiated compression
+      # against these sidecar files, and they'd otherwise sit stale next to
+      # the two rewritten files above.
+      - name: Remove precompressed sidecar files
+        working-directory: publish_output/wwwroot
+        run: find . -name "*.br" -delete && find . -name "*.gz" -delete
+
+      # GitHub Pages runs Jekyll by default, which ignores _framework (leading
+      # underscore); .nojekyll turns that off. 404.html is Pages' only hook
+      # for a client-side router's fallback route.
+      - name: Add .nojekyll and SPA fallback
+        working-directory: publish_output/wwwroot
+        run: |
+          touch .nojekyll
+          cp index.html 404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish_output/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Knurl.SpokeTension.Core.Tests", "tests\Knurl.SpokeTension.Core.Tests\Knurl.SpokeTension.Core.Tests.csproj", "{7D1DFC07-121D-4328-B700-D8247253D637}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Knurl.SpokeTension", "src\Knurl.SpokeTension\Knurl.SpokeTension.csproj", "{C70DE325-1EC0-43C6-B346-0548E2395877}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,18 @@ Global
 		{7D1DFC07-121D-4328-B700-D8247253D637}.Release|x64.Build.0 = Release|Any CPU
 		{7D1DFC07-121D-4328-B700-D8247253D637}.Release|x86.ActiveCfg = Release|Any CPU
 		{7D1DFC07-121D-4328-B700-D8247253D637}.Release|x86.Build.0 = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|x64.Build.0 = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Debug|x86.Build.0 = Debug|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|x64.ActiveCfg = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|x64.Build.0 = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|x86.ActiveCfg = Release|Any CPU
+		{C70DE325-1EC0-43C6-B346-0548E2395877}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -52,5 +66,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{E05EC8B9-0BC2-457F-9FA8-8D3076DC5312} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{7D1DFC07-121D-4328-B700-D8247253D637} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{C70DE325-1EC0-43C6-B346-0548E2395877} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
