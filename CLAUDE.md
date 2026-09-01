@@ -42,3 +42,12 @@ warnings rather than suppressing them.
   `Knurl.Design` for all shared UI/branding; don't duplicate branded
   components per-tool.
 - See `brand/BRAND.md` for logo usage and colour/typography usage rules.
+- **Safety-relevant thresholds (rim max tension, slack/dish/variance
+  cutoffs, target tension windows, correction-model constants like
+  efficiency factor and thread pitch) always come from user input or a data
+  file (e.g. `wwwroot/data/tension-targets.json`), never from a hard-coded
+  constant in analysis/advisory code.** Defaults belong on the mutable
+  domain model (e.g. `SpokeBuild`) as overridable properties, not baked into
+  the methods that consume them. See `docs/wheel-theory.md` for which
+  figures are physics and which are conventions — never present the latter
+  as authoritative in the UI.

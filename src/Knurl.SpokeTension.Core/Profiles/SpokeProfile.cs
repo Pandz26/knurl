@@ -18,4 +18,12 @@ public sealed record SpokeProfile
     public string? Comment { get; init; }
 
     public required IReadOnlyList<CalibrationPoint> CalibrationPoints { get; init; }
+
+    /// <summary>
+    /// Diameter, in mm, at the spoke's thinnest point — its plain gauge for a straight spoke, or
+    /// the middle (butted) gauge for a butted spoke, since that's the section that dominates how
+    /// much the spoke stretches under load. Optional: null when not known, which makes the nipple-
+    /// turn correction estimate unavailable for this profile (it can't be guessed).
+    /// </summary>
+    public double? ThinSectionDiameterMm { get; init; }
 }

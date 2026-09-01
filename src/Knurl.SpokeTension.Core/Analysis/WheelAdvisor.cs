@@ -1,0 +1,144 @@
+using Knurl.SpokeTension.Core.Domain;
+using Knurl.SpokeTension.Core.Geometry;
+
+namespace Knurl.SpokeTension.Core.Analysis;
+
+/// <summary>
+/// Surfaces guardrails and observations as distinct, differently-weighted advisories rather than
+/// one generic "out of tolerance" message. See docs/wheel-theory.md for the reasoning behind each
+/// check; every threshold consumed here comes from <see cref="SpokeBuild"/>, never hard-coded.
+/// </summary>
+public static class WheelAdvisor
+{
+    public static IReadOnlyList<Advisory> GetAdvisories(SpokeBuild build, WheelAnalysis analysis)
+    {
+        ArgumentNullException.ThrowIfNull(build);
+        ArgumentNullException.ThrowIfNull(analysis);
+
+        var advisories = new List<Advisory>();
+
+        AddMaxTensionDangers(advisories, build, WheelSide.Left, analysis.Left);
+        AddMaxTensionDangers(advisories, build, WheelSide.Right, analysis.Right);
+
+        AddSlackDangers(advisories, build, WheelSide.Left, analysis.Left);
+        AddSlackDangers(advisories, build, WheelSide.Right, analysis.Right);
+
+        AddDishDivergenceWarning(advisories, build, analysis);
+
+        AddTargetWindowWarning(advisories, WheelSide.Left, analysis.Left);
+        AddTargetWindowWarning(advisories, WheelSide.Right, analysis.Right);
+
+        AddStdDevInfo(advisories, build, WheelSide.Left, analysis.Left);
+        AddStdDevInfo(advisories, build, WheelSide.Right, analysis.Right);
+
+        AddPartialSideInfo(advisories, build, WheelSide.Left, analysis.Left);
+        AddPartialSideInfo(advisories, build, WheelSide.Right, analysis.Right);
+
+        return advisories;
+    }
+
+    private static void AddMaxTensionDangers(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (build.Rim?.MaxSpokeTensionKgf is not double maxKgf) return;
+
+        foreach (var spoke in sideAnalysis.Spokes)
+        {
+            if (spoke.Kgf is not double kgf || kgf < maxKgf) continue;
+
+            advisories.Add(new Advisory(
+                AdvisorySeverity.Danger,
+                "max-tension-exceeded",
+                $"Spoke {spoke.Index} ({side}) is at {kgf:F1} kgf, at or above the rim's stated maximum of {maxKgf:F1} kgf.",
+                side,
+                spoke.Index));
+        }
+    }
+
+    private static void AddSlackDangers(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (sideAnalysis.SampleCount == 0 || sideAnalysis.MeanKgf <= 0) return;
+
+        double slackThreshold = sideAnalysis.MeanKgf * build.SlackThresholdFraction;
+
+        foreach (var spoke in sideAnalysis.Spokes)
+        {
+            if (spoke.Kgf is not double kgf || kgf >= slackThreshold) continue;
+
+            advisories.Add(new Advisory(
+                AdvisorySeverity.Danger,
+                "slack-spoke",
+                $"Spoke {spoke.Index} ({side}) is at {kgf:F1} kgf — below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
+                side,
+                spoke.Index));
+        }
+    }
+
+    private static void AddDishDivergenceWarning(List<Advisory> advisories, SpokeBuild build, WheelAnalysis analysis)
+    {
+        if (build.Hub is not { } hub) return;
+        if (analysis.LeftToRightRatioPercent is not double measured) return;
+
+        double expected;
+        try
+        {
+            expected = DishCalculator.ExpectedLeftToRightRatioPercent(hub);
+        }
+        catch (ArgumentException)
+        {
+            return; // malformed hub geometry (e.g. zero offset) — nothing sensible to compare against
+        }
+
+        double divergence = DishCalculator.DivergenceFraction(measured, expected);
+        if (divergence <= build.DishDivergenceThresholdFraction) return;
+
+        advisories.Add(new Advisory(
+            AdvisorySeverity.Warning,
+            "dish-divergence",
+            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} — this suggests a dish error (the hub isn't centred between the dropouts).",
+            null,
+            null));
+    }
+
+    private static void AddTargetWindowWarning(List<Advisory> advisories, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (sideAnalysis.SampleCount == 0 || !sideAnalysis.IsMeanOutsideTargetWindow) return;
+
+        advisories.Add(new Advisory(
+            AdvisorySeverity.Warning,
+            "outside-target-window",
+            $"{side} mean tension ({sideAnalysis.MeanKgf:F1} kgf) is outside the selected target window.",
+            side,
+            null));
+    }
+
+    private static void AddStdDevInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (sideAnalysis.SampleCount < 2 || sideAnalysis.MeanKgf <= 0) return;
+
+        double coefficientOfVariation = sideAnalysis.StdDevKgf / sideAnalysis.MeanKgf;
+        if (coefficientOfVariation <= build.StdDevGoodThresholdFraction) return;
+
+        string qualifier = coefficientOfVariation <= build.StdDevAcceptableThresholdFraction
+            ? $"within the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable, but not tight"
+            : $"beyond the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable — tension is uneven across this side";
+
+        advisories.Add(new Advisory(
+            AdvisorySeverity.Info,
+            "stddev-elevated",
+            $"{side} standard deviation is {coefficientOfVariation:P0} of the mean — {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
+            side,
+            null));
+    }
+
+    private static void AddPartialSideInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (sideAnalysis.SampleCount == 0 || sideAnalysis.SampleCount >= build.SpokeCount) return;
+
+        advisories.Add(new Advisory(
+            AdvisorySeverity.Info,
+            "partial-side",
+            $"{side} has {sideAnalysis.SampleCount} of {build.SpokeCount} spokes entered — statistics are provisional.",
+            side,
+            null));
+    }
+}

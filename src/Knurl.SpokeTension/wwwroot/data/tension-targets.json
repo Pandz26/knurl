@@ -1,0 +1,36 @@
+{
+  "presets": [
+    {
+      "id": "rim-brake-alloy",
+      "displayName": "Rim-brake alloy clincher",
+      "minKgf": 90,
+      "maxKgf": 120,
+      "source": "Wheelbuilding convention (rule of thumb) — not a manufacturer specification.",
+      "note": "Always defer to the rim manufacturer's stated maximum tension when one is given. Treat this range as a starting point only, and adjust it (or add your own preset) to match your rim."
+    },
+    {
+      "id": "disc-alloy",
+      "displayName": "Disc-brake alloy clincher",
+      "minKgf": 100,
+      "maxKgf": 130,
+      "source": "Wheelbuilding convention (rule of thumb) — not a manufacturer specification.",
+      "note": "Always defer to the rim manufacturer's stated maximum tension when one is given. Treat this range as a starting point only, and adjust it (or add your own preset) to match your rim."
+    },
+    {
+      "id": "carbon-clincher",
+      "displayName": "Carbon clincher",
+      "minKgf": 100,
+      "maxKgf": 120,
+      "source": "Wheelbuilding convention (rule of thumb) — not a manufacturer specification.",
+      "note": "Carbon rim tension limits vary a lot between models and are safety-critical — over-tensioning a carbon rim can crack the spoke bed or delaminate it. Always use the rim manufacturer's own maximum-tension spec here if one exists; do not rely on this preset for a carbon rim."
+    },
+    {
+      "id": "track",
+      "displayName": "Track / fixed-gear (pista)",
+      "minKgf": 110,
+      "maxKgf": 140,
+      "source": "Wheelbuilding convention (rule of thumb) — not a manufacturer specification.",
+      "note": "Always defer to the rim manufacturer's stated maximum tension when one is given. Treat this range as a starting point only, and adjust it (or add your own preset) to match your rim."
+    }
+  ]
+}
