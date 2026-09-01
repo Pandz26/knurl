@@ -1,0 +1,10 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knurl favicon">
+  <defs>
+    <pattern id="knurl-grid-favicon" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="#FF7A1A"/>
+    </pattern>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#15171B"/>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#FF7A1A" stroke-width="4"/>
+  <circle cx="32" cy="32" r="25" fill="url(#knurl-grid-favicon)"/>
+</svg>

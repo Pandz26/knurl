@@ -1,0 +1,10 @@
+<svg viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knurl">
+  <defs>
+    <pattern id="knurl-grid-lockup" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="4" height="4" transform="rotate(45 3 3)" fill="#FF7A1A"/>
+    </pattern>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#FF7A1A" stroke-width="3"/>
+  <circle cx="32" cy="32" r="26" fill="url(#knurl-grid-lockup)"/>
+  <text x="76" y="41" font-family="'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="600" letter-spacing="0.5" fill="currentColor">knurl</text>
+</svg>
