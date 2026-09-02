@@ -1,0 +1,49 @@
+{
+  "profiles": [
+    {
+      "id": "round-1.8",
+      "displayName": "Round 1.8mm",
+      "description": "Round 1.8mm plain-gauge spoke",
+      "unverified": true,
+      "comment": "PLACEHOLDER - do not use for a real build. Replace calibrationPoints with the chart supplied with your own meter (see docs/spoke-tension.md). thinSectionDiameterMm is the spoke's stated gauge, 1.8mm here - that part is real geometry and does not need replacing.",
+      "thinSectionDiameterMm": 1.8,
+      "calibrationPoints": [
+        { "reading": 8, "kgf": 40 },
+        { "reading": 12, "kgf": 65 },
+        { "reading": 16, "kgf": 90 },
+        { "reading": 20, "kgf": 115 },
+        { "reading": 24, "kgf": 140 }
+      ]
+    },
+    {
+      "id": "round-2.0",
+      "displayName": "Round 2.0mm",
+      "description": "Round 2.0mm plain-gauge spoke",
+      "unverified": true,
+      "comment": "PLACEHOLDER - do not use for a real build. Replace calibrationPoints with the chart supplied with your own meter (see docs/spoke-tension.md). thinSectionDiameterMm is the spoke's stated gauge, 2.0mm here - that part is real geometry and does not need replacing.",
+      "thinSectionDiameterMm": 2.0,
+      "calibrationPoints": [
+        { "reading": 8, "kgf": 45 },
+        { "reading": 12, "kgf": 72 },
+        { "reading": 16, "kgf": 100 },
+        { "reading": 20, "kgf": 128 },
+        { "reading": 24, "kgf": 156 }
+      ]
+    },
+    {
+      "id": "bladed-0.9x2.0",
+      "displayName": "Bladed 0.9mm x 2.0mm",
+      "description": "Bladed spoke, 0.9mm x 2.0mm cross-section",
+      "unverified": true,
+      "comment": "PLACEHOLDER - do not use for a real build. Replace calibrationPoints with the chart supplied with your own meter (see docs/spoke-tension.md). thinSectionDiameterMm approximates the bladed cross-section as an equivalent round diameter for the correction estimate's area calculation - check this figure against your spoke manufacturer's stated cross-sectional area too, not just the tension chart.",
+      "thinSectionDiameterMm": 1.5,
+      "calibrationPoints": [
+        { "reading": 8, "kgf": 42 },
+        { "reading": 12, "kgf": 68 },
+        { "reading": 16, "kgf": 95 },
+        { "reading": 20, "kgf": 122 },
+        { "reading": 24, "kgf": 148 }
+      ]
+    }
+  ]
+}

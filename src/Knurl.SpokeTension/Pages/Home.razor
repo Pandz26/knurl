@@ -1,75 +1,223 @@
 @page "/"
+@using System.IO
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Core.Explanations
+@using Knurl.SpokeTension.Core.Presets
+@using Knurl.SpokeTension.Core.Profiles
+@using Knurl.SpokeTension.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject CatalogService Catalog
+@inject BuildStorageService Storage
+@inject IJSRuntime JS
 
 <PageTitle>Knurl — Spoke Tension</PageTitle>
 
-<h1>Knurl.Design component preview</h1>
-<p>
-    This page exists to review the shared Design library before the real calculator UI is built
-    on top of it &mdash; it isn't the app itself. Every control below comes from
-    <code>Knurl.Design</code> and is styled purely from <code>brand/tokens.json</code>.
-</p>
+<h1>Spoke Tension</h1>
 
-<section>
-    <h2>Buttons</h2>
-    <div style="display:flex; gap: var(--knurl-space-3); flex-wrap: wrap;">
-        <Button Variant="ButtonVariant.Primary">Primary</Button>
-        <Button Variant="ButtonVariant.Secondary">Secondary</Button>
-        <Button Variant="ButtonVariant.Ghost">Ghost</Button>
-        <Button Variant="ButtonVariant.Danger">Danger</Button>
-        <Button Variant="ButtonVariant.Primary" Disabled="true">Disabled</Button>
+@if (_build.EntryMode == EntryMode.MeterReading && _selectedProfile is { Unverified: true } profile)
+{
+    <div class="calculator__banner">
+        <strong>Unverified profile — "@profile.DisplayName".</strong>
+        These calibration points are placeholders, not your meter's real chart.
+        @profile.Comment
+        See the project's <code>docs/spoke-tension.md</code> for how to replace them.
+    </div>
+}
+
+<section class="calculator__section">
+    <h2>Build</h2>
+    <BuildControls Build="_build" Profiles="_profiles" Presets="_presets" OnChanged="Recalculate" />
+
+    <div class="calculator__persistence">
+        <Button Variant="ButtonVariant.Secondary" OnClick="SaveBuild">Save</Button>
+
+        @if (_savedBuildOptions.Count > 0)
+        {
+            <Select TValue="string" Label="Load saved build" Options="_savedBuildOptions"
+                    Value="_selectedSavedBuildName" ValueChanged="LoadBuild" />
+        }
+
+        <Button Variant="ButtonVariant.Ghost" OnClick="ExportBuild">Export JSON</Button>
+
+        <label class="calculator__import">
+            <span class="calculator__import-label">Import JSON</span>
+            <InputFile OnChange="ImportBuild" accept="application/json" />
+        </label>
+    </div>
+
+    @if (_statusMessage is not null)
+    {
+        <p class="calculator__status">@_statusMessage</p>
+    }
+</section>
+
+<section class="calculator__section">
+    <div class="calculator__table-actions">
+        <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy left to right</Button>
+    </div>
+    <div class="calculator__tables">
+        <SpokeInputTable Side="WheelSide.Left" SpokeSide="_build.Left" SpokeCount="_build.SpokeCount"
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Left" OnChanged="Recalculate" />
+        <SpokeInputTable Side="WheelSide.Right" SpokeSide="_build.Right" SpokeCount="_build.SpokeCount"
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Right" OnChanged="Recalculate" />
     </div>
 </section>
 
-<section>
-    <h2>Badges</h2>
-    <div style="display:flex; gap: var(--knurl-space-2); flex-wrap: wrap;">
-        <Badge Variant="BadgeVariant.Neutral">Neutral</Badge>
-        <Badge Variant="BadgeVariant.Pass">Pass</Badge>
-        <Badge Variant="BadgeVariant.Warn">Warn</Badge>
-        <Badge Variant="BadgeVariant.Fail">Fail</Badge>
-        <Badge Variant="BadgeVariant.Info">Info</Badge>
-    </div>
-</section>
+<section class="calculator__section">
+    <h2>Stats</h2>
 
-<section>
-    <h2>Numeric stepper</h2>
-    <div style="max-width: 220px;">
-        <NumericStepper Label="Example count" @bind-Value="_stepperValue" Min="0" Max="48" Step="1" />
-    </div>
-    <p>Value: @(_stepperValue?.ToString() ?? "(empty)")</p>
-</section>
+    @if (_analysis?.LeftToRightRatioPercent is double ratio)
+    {
+        <StatPanel>
+            <StatRow Label="Left / right ratio" Unit="%">
+                <Value>@ratio.ToString("F1")</Value>
+                <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
+            </StatRow>
+        </StatPanel>
+    }
 
-<section>
-    <h2>Select</h2>
-    <div style="max-width: 260px;">
-        <Select TValue="string" Label="Example choice" Options="_selectOptions" Value="_selectValue" ValueChanged="OnSelectChanged" />
-    </div>
-    <p>Value: @_selectValue</p>
-</section>
+    @if (BuildWideAdvisories.Count > 0)
+    {
+        <ul class="calculator__advisories">
+            @foreach (var advisory in BuildWideAdvisories)
+            {
+                <li class="calculator__advisory">
+                    <Badge Variant="BadgeVariantFor(advisory.Severity)">@advisory.Severity</Badge>
+                    <span>@advisory.Message</span>
+                </li>
+            }
+        </ul>
+    }
 
-<section>
-    <h2>Stat row</h2>
-    <StatPanel>
-        <StatRow Label="Example stat" Unit="kgf">
-            <Value>105.2</Value>
-            <InfoContent>This is where a one-or-two-sentence explanation goes, revealed on tap or click — not a hover-only tooltip.</InfoContent>
-        </StatRow>
-        <StatRow Label="Another stat" Unit="%">
-            <Value>62</Value>
-        </StatRow>
-    </StatPanel>
+    <div class="calculator__stats-panels">
+        <SideStatsPanel Side="WheelSide.Left" Analysis="_analysis?.Left" Advisories="LeftAdvisories" />
+        <SideStatsPanel Side="WheelSide.Right" Analysis="_analysis?.Right" Advisories="RightAdvisories" />
+    </div>
 </section>
 
 @code {
-    private double? _stepperValue = 32;
-    private string _selectValue = "b";
+    private SpokeBuild _build = new() { Name = "New build" };
+    private IReadOnlyList<SpokeProfile> _profiles = [];
+    private IReadOnlyList<TensionTargetPreset> _presets = [];
+    private SpokeProfile? _selectedProfile;
+    private WheelAnalysis? _analysis;
+    private IReadOnlyList<Advisory> _advisories = [];
 
-    private readonly List<SelectOption<string>> _selectOptions =
-    [
-        new("a", "Option A"),
-        new("b", "Option B"),
-        new("c", "Option C"),
-    ];
+    private List<SelectOption<string>> _savedBuildOptions = [];
+    private string _selectedSavedBuildName = "";
+    private string? _statusMessage;
 
-    private void OnSelectChanged(string? value) => _selectValue = value ?? "";
+    private IReadOnlyList<Advisory> LeftAdvisories => _advisories.Where(a => a.Side == WheelSide.Left).ToList();
+    private IReadOnlyList<Advisory> RightAdvisories => _advisories.Where(a => a.Side == WheelSide.Right).ToList();
+    private IReadOnlyList<Advisory> BuildWideAdvisories => _advisories.Where(a => a.Side is null).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _profiles = await Catalog.LoadSpokeProfilesAsync();
+        _presets = await Catalog.LoadTensionTargetPresetsAsync();
+
+        if (_profiles.Count > 0)
+        {
+            _build.SpokeProfileId = _profiles[0].Id;
+        }
+
+        await RefreshSavedBuildsAsync();
+        Recalculate();
+    }
+
+    private void Recalculate()
+    {
+        _selectedProfile = _profiles.FirstOrDefault(p => p.Id == _build.SpokeProfileId);
+        var profileForAnalysis = _build.EntryMode == EntryMode.MeterReading ? _selectedProfile : null;
+        _analysis = WheelAnalyzer.Analyze(_build, profileForAnalysis);
+        _advisories = WheelAdvisor.GetAdvisories(_build, _analysis);
+    }
+
+    private void CopyLeftToRight()
+    {
+        _build.Right.Readings.Clear();
+        _build.Right.Readings.AddRange(_build.Left.Readings);
+        Recalculate();
+    }
+
+    private async Task SaveBuild()
+    {
+        if (string.IsNullOrWhiteSpace(_build.Name))
+        {
+            _statusMessage = "Give the build a name before saving.";
+            return;
+        }
+
+        await Storage.SaveAsync(_build);
+        await RefreshSavedBuildsAsync();
+        _selectedSavedBuildName = _build.Name;
+        _statusMessage = $"Saved \"{_build.Name}\".";
+    }
+
+    private async Task RefreshSavedBuildsAsync()
+    {
+        var names = await Storage.ListBuildNamesAsync();
+        _savedBuildOptions = names.Select(n => new SelectOption<string>(n, n)).ToList();
+    }
+
+    private async Task LoadBuild(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+
+        var loaded = await Storage.LoadAsync(name);
+        if (loaded is null)
+        {
+            _statusMessage = $"Couldn't find a saved build called \"{name}\".";
+            return;
+        }
+
+        _build = loaded;
+        _selectedSavedBuildName = name;
+        Recalculate();
+        _statusMessage = $"Loaded \"{name}\".";
+    }
+
+    private async Task ExportBuild()
+    {
+        string json = BuildStorageService.ExportJson(_build);
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Knurl.Design/js/download.js");
+        string filename = $"{Sanitize(_build.Name)}.json";
+        await module.InvokeVoidAsync("downloadText", filename, json, "application/json");
+    }
+
+    private async Task ImportBuild(InputFileChangeEventArgs e)
+    {
+        using var stream = e.File.OpenReadStream(maxAllowedSize: 1_000_000);
+        using var reader = new StreamReader(stream);
+        string json = await reader.ReadToEndAsync();
+
+        var imported = BuildStorageService.ImportJson(json);
+        if (imported is null)
+        {
+            _statusMessage = "That file doesn't look like a valid build export.";
+            return;
+        }
+
+        _build = imported;
+        Recalculate();
+        _statusMessage = $"Imported \"{imported.Name}\".";
+    }
+
+    private static string Explain(string key) =>
+        StatExplanations.All.TryGetValue(key, out var explanation) ? explanation.Summary : "";
+
+    private static BadgeVariant BadgeVariantFor(AdvisorySeverity severity) => severity switch
+    {
+        AdvisorySeverity.Danger => BadgeVariant.Fail,
+        AdvisorySeverity.Warning => BadgeVariant.Warn,
+        _ => BadgeVariant.Info,
+    };
+
+    private static string Sanitize(string name)
+    {
+        char[] invalid = Path.GetInvalidFileNameChars();
+        string cleaned = new(name.Select(c => invalid.Contains(c) ? '-' : c).ToArray());
+        return string.IsNullOrWhiteSpace(cleaned) ? "build" : cleaned;
+    }
 }

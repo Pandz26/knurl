@@ -1,0 +1,116 @@
+@using System.Globalization
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Conversion
+@using Knurl.SpokeTension.Core.Domain
+
+<div class="spoke-table">
+    <div class="spoke-table__header">
+        <h3 class="spoke-table__title">@Side</h3>
+        <Button Variant="ButtonVariant.Ghost" OnClick="ClearSide">Clear side</Button>
+    </div>
+    <div class="spoke-table__scroll">
+        <table class="spoke-table__table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>@(EntryMode == EntryMode.MeterReading ? "Reading" : "kgf")</th>
+                    @if (EntryMode == EntryMode.MeterReading)
+                    {
+                        <th>kgf</th>
+                    }
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < SpokeCount; i++)
+                {
+                    int index = i;
+                    var spoke = Analysis is not null && Analysis.Spokes.Count > index ? Analysis.Spokes[index] : null;
+                    <tr>
+                        <td class="spoke-table__index">@(index + 1)</td>
+                        <td>
+                            <input type="text" inputmode="decimal" class="spoke-table__input"
+                                   value="@FormatReading(index)"
+                                   @onchange="e => OnReadingChanged(index, e)" />
+                        </td>
+                        @if (EntryMode == EntryMode.MeterReading)
+                        {
+                            <td class="spoke-table__kgf">@(spoke?.Kgf is double kgf ? kgf.ToString("F1") : "—")</td>
+                        }
+                        <td>
+                            @if (spoke is { Status: not SpokeStatus.Empty })
+                            {
+                                <Badge Variant="BadgeVariantFor(spoke.Status)">@StatusLabel(spoke.Status)</Badge>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public WheelSide Side { get; set; }
+    [Parameter, EditorRequired] public SpokeSide SpokeSide { get; set; } = null!;
+    [Parameter] public int SpokeCount { get; set; }
+    [Parameter] public EntryMode EntryMode { get; set; }
+    [Parameter] public SideAnalysis? Analysis { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string FormatReading(int index)
+    {
+        double? value = index < SpokeSide.Readings.Count ? SpokeSide.Readings[index] : null;
+        return value?.ToString(CultureInfo.InvariantCulture) ?? "";
+    }
+
+    private Task OnReadingChanged(int index, ChangeEventArgs e)
+    {
+        EnsureCapacity(index);
+        string? text = e.Value?.ToString();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SpokeSide.Readings[index] = null;
+        }
+        else if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
+        {
+            SpokeSide.Readings[index] = EntryMode == EntryMode.MeterReading
+                ? TensionConverter.RoundToReadingStep(parsed)
+                : parsed;
+        }
+        // Unparsable input is rejected silently, keeping the previous value.
+
+        return OnChanged.InvokeAsync();
+    }
+
+    private void EnsureCapacity(int index)
+    {
+        while (SpokeSide.Readings.Count <= index)
+        {
+            SpokeSide.Readings.Add(null);
+        }
+    }
+
+    private Task ClearSide()
+    {
+        SpokeSide.Readings.Clear();
+        return OnChanged.InvokeAsync();
+    }
+
+    private static BadgeVariant BadgeVariantFor(SpokeStatus? status) => status switch
+    {
+        SpokeStatus.Pass => BadgeVariant.Pass,
+        SpokeStatus.Fail => BadgeVariant.Fail,
+        SpokeStatus.OutOfMeterRange => BadgeVariant.Warn,
+        _ => BadgeVariant.Neutral,
+    };
+
+    private static string StatusLabel(SpokeStatus? status) => status switch
+    {
+        SpokeStatus.Pass => "Pass",
+        SpokeStatus.Fail => "Fail",
+        SpokeStatus.OutOfMeterRange => "Out of range",
+        _ => "—",
+    };
+}

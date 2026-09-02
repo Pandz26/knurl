@@ -1,0 +1,82 @@
+.calculator__banner {
+    margin-bottom: var(--knurl-space-5);
+    padding: var(--knurl-space-3) var(--knurl-space-4);
+    background: var(--knurl-color-surface-alt);
+    border: 1px solid var(--knurl-color-warn);
+    border-radius: var(--knurl-radius-md);
+    color: var(--knurl-color-text);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+}
+
+.calculator__section {
+    margin-bottom: var(--knurl-space-7);
+}
+
+.calculator__persistence {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: var(--knurl-space-4);
+    margin-top: var(--knurl-space-4);
+}
+
+.calculator__import {
+    display: flex;
+    flex-direction: column;
+    gap: var(--knurl-space-1);
+}
+
+.calculator__import-label {
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-muted);
+}
+
+.calculator__status {
+    margin-top: var(--knurl-space-3);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-accent);
+}
+
+.calculator__table-actions {
+    margin-bottom: var(--knurl-space-3);
+}
+
+.calculator__tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--knurl-space-5);
+    align-items: start;
+}
+
+.calculator__advisories {
+    list-style: none;
+    margin: var(--knurl-space-4) 0;
+    padding: 0;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--knurl-space-2);
+}
+
+.calculator__advisory {
+    display: flex;
+    align-items: baseline;
+    gap: var(--knurl-space-2);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-text);
+}
+
+.calculator__stats-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--knurl-space-5);
+    margin-top: var(--knurl-space-4);
+}

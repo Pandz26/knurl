@@ -1,0 +1,66 @@
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Core.Explanations
+
+<h3 class="side-stats__title">@Side</h3>
+
+@if (Analysis is null || Analysis.SampleCount == 0)
+{
+    <p class="side-stats__empty">No readings entered yet.</p>
+}
+else
+{
+    <StatPanel>
+        <StatRow Label="Mean" Unit="kgf">
+            <Value>@Analysis.MeanKgf.ToString("F1")</Value>
+            <InfoContent>@Explain("mean")</InfoContent>
+        </StatRow>
+
+        <StatRow Label="Std dev" Unit="kgf">
+            <Value>@(Analysis.SampleCount >= 2 ? Analysis.StdDevKgf.ToString("F1") : "—")</Value>
+            <InfoContent>@Explain("stddev")</InfoContent>
+        </StatRow>
+
+        <StatRow Label="Tolerance band" Unit="kgf">
+            <Value>@Analysis.LowerLimitKgf.ToString("F1") - @Analysis.UpperLimitKgf.ToString("F1")</Value>
+            <InfoContent>@Explain("limits")</InfoContent>
+        </StatRow>
+
+        @if (Analysis.LowerLimitReading is { IsOk: true } lowerReading && Analysis.UpperLimitReading is { IsOk: true } upperReading)
+        {
+            <StatRow Label="Tolerance band" Unit="reading">
+                <Value>@lowerReading.Value.ToString("F1") - @upperReading.Value.ToString("F1")</Value>
+                <InfoContent>@Explain("limits")</InfoContent>
+            </StatRow>
+        }
+    </StatPanel>
+}
+
+@if (Advisories.Count > 0)
+{
+    <ul class="side-stats__advisories">
+        @foreach (var advisory in Advisories)
+        {
+            <li class="side-stats__advisory">
+                <Badge Variant="BadgeVariantFor(advisory.Severity)">@advisory.Severity</Badge>
+                <span>@advisory.Message</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public WheelSide Side { get; set; }
+    [Parameter] public SideAnalysis? Analysis { get; set; }
+    [Parameter] public IReadOnlyList<Advisory> Advisories { get; set; } = [];
+
+    private static string Explain(string key) =>
+        StatExplanations.All.TryGetValue(key, out var explanation) ? explanation.Summary : "";
+
+    private static BadgeVariant BadgeVariantFor(AdvisorySeverity severity) => severity switch
+    {
+        AdvisorySeverity.Danger => BadgeVariant.Fail,
+        AdvisorySeverity.Warning => BadgeVariant.Warn,
+        _ => BadgeVariant.Info,
+    };
+}
