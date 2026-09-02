@@ -1,0 +1,6 @@
+/* Caps a group of StatRows narrower than the page container so label and value stay visually
+   connected on one line - at full page width the gutter between them is wide enough to lose
+   the connection, which only gets worse across many rows (e.g. one per spoke). */
+.knurl-stat-panel {
+    max-width: 560px;
+}
