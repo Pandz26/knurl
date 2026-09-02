@@ -47,6 +47,14 @@
     margin-bottom: var(--knurl-space-3);
 }
 
+.calculator__note {
+    margin: 0 0 var(--knurl-space-4);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-muted);
+}
+
 .calculator__tables {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

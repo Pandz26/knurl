@@ -39,7 +39,7 @@ public static class StatExplanations
             null),
         new(
             "correction-estimate",
-            "An estimated nipple-turn correction to bring this spoke to its side's mean, from Hooke's law scaled by a real-world efficiency factor. Always an estimate — recheck with your tension meter after turning.",
+            "An estimated nipple-turn correction to bring this spoke to its side's resolved target — that side's own mean when the mean is within the target window, otherwise the window's midpoint — from Hooke's law scaled by a real-world efficiency factor. Always an estimate — recheck with your tension meter after turning, and re-measure after a few adjustments rather than working straight down the list, since turning one spoke changes tension on its neighbours.",
             "#nipple-rotation-and-the-correction-estimate"),
         new(
             "max-tension-guardrail",

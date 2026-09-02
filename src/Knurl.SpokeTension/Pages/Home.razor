@@ -1,8 +1,10 @@
 @page "/"
 @using System.IO
 @using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Correction
 @using Knurl.SpokeTension.Core.Domain
 @using Knurl.SpokeTension.Core.Explanations
+@using Knurl.SpokeTension.Core.Geometry
 @using Knurl.SpokeTension.Core.Presets
 @using Knurl.SpokeTension.Core.Profiles
 @using Knurl.SpokeTension.Services
@@ -28,6 +30,7 @@
 <section class="calculator__section">
     <h2>Build</h2>
     <BuildControls Build="_build" Profiles="_profiles" Presets="_presets" OnChanged="Recalculate" />
+    <GeometryControls Build="_build" OnChanged="Recalculate" />
 
     <div class="calculator__persistence">
         <Button Variant="ButtonVariant.Secondary" OnClick="SaveBuild">Save</Button>
@@ -56,11 +59,18 @@
     <div class="calculator__table-actions">
         <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy left to right</Button>
     </div>
+    @if (AnyCorrectionAvailable)
+    {
+        <p class="calculator__note">
+            Turning one spoke changes tension on its neighbours — re-measure after a few adjustments
+            rather than working straight down the list.
+        </p>
+    }
     <div class="calculator__tables">
         <SpokeInputTable Side="WheelSide.Left" SpokeSide="_build.Left" SpokeCount="_build.SpokeCount"
-                          EntryMode="_build.EntryMode" Analysis="_analysis?.Left" OnChanged="Recalculate" />
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Corrections="LeftCorrections" OnChanged="Recalculate" />
         <SpokeInputTable Side="WheelSide.Right" SpokeSide="_build.Right" SpokeCount="_build.SpokeCount"
-                          EntryMode="_build.EntryMode" Analysis="_analysis?.Right" OnChanged="Recalculate" />
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Right" Corrections="RightCorrections" OnChanged="Recalculate" />
     </div>
 </section>
 
@@ -78,13 +88,23 @@
 <section class="calculator__section">
     <h2>Stats</h2>
 
-    @if (_analysis?.LeftToRightRatioPercent is double ratio)
+    @if (_analysis?.LeftToRightRatioPercent is double || ExpectedDishRatioPercent is double)
     {
         <StatPanel>
-            <StatRow Label="Left / right ratio" Unit="%">
-                <Value>@ratio.ToString("F1")</Value>
-                <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
-            </StatRow>
+            @if (_analysis?.LeftToRightRatioPercent is double measuredRatio)
+            {
+                <StatRow Label="Left / right ratio (measured)" Unit="%">
+                    <Value>@measuredRatio.ToString("F1")</Value>
+                    <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
+                </StatRow>
+            }
+            @if (ExpectedDishRatioPercent is double expectedRatio)
+            {
+                <StatRow Label="Left / right ratio (expected)" Unit="%">
+                    <Value>@expectedRatio.ToString("F1")</Value>
+                    <InfoContent>@Explain("left-right-ratio-expected")</InfoContent>
+                </StatRow>
+            }
         </StatPanel>
     }
 
@@ -102,8 +122,8 @@
     }
 
     <div class="calculator__stats-panels">
-        <SideStatsPanel Side="WheelSide.Left" Analysis="_analysis?.Left" Advisories="LeftAdvisories" />
-        <SideStatsPanel Side="WheelSide.Right" Analysis="_analysis?.Right" Advisories="RightAdvisories" />
+        <SideStatsPanel Side="WheelSide.Left" Analysis="_analysis?.Left" Advisories="LeftAdvisories" SpokeLengthMm="LeftSpokeLengthMm" />
+        <SideStatsPanel Side="WheelSide.Right" Analysis="_analysis?.Right" Advisories="RightAdvisories" SpokeLengthMm="RightSpokeLengthMm" />
     </div>
 </section>
 
@@ -122,6 +142,26 @@
     private IReadOnlyList<Advisory> LeftAdvisories => _advisories.Where(a => a.Side == WheelSide.Left).ToList();
     private IReadOnlyList<Advisory> RightAdvisories => _advisories.Where(a => a.Side == WheelSide.Right).ToList();
     private IReadOnlyList<Advisory> BuildWideAdvisories => _advisories.Where(a => a.Side is null).ToList();
+
+    private double? LeftSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Left);
+    private double? RightSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Right);
+
+    /// <summary>The force-balance dish prediction from hub geometry alone — guards the same zero-offset
+    /// case <see cref="DishCalculator.ExpectedLeftToRightRatioPercent"/> would otherwise throw on.</summary>
+    private double? ExpectedDishRatioPercent => _build.Hub is { CenterToFlangeLeftMm: > 0 } hub
+        ? DishCalculator.ExpectedLeftToRightRatioPercent(hub)
+        : null;
+
+    private IReadOnlyList<SpokeCorrection>? LeftCorrections => _analysis is null
+        ? null
+        : CorrectionAdvisor.EstimateForSide(_build, WheelSide.Left, _analysis.Left, LeftSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
+
+    private IReadOnlyList<SpokeCorrection>? RightCorrections => _analysis is null
+        ? null
+        : CorrectionAdvisor.EstimateForSide(_build, WheelSide.Right, _analysis.Right, RightSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
+
+    private bool AnyCorrectionAvailable =>
+        (LeftCorrections?.Any(c => c.IsAvailable) ?? false) || (RightCorrections?.Any(c => c.IsAvailable) ?? false);
 
     private IReadOnlyList<RadialChartSeries> ChartSeries => _analysis is null
         ? []

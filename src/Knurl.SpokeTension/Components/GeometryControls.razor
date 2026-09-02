@@ -1,0 +1,100 @@
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Core.Geometry
+
+<details class="geometry-controls">
+    <summary class="geometry-controls__summary">Hub, rim &amp; lacing (optional)</summary>
+
+    <div class="geometry-controls__body">
+        <p class="geometry-controls__caveat">
+            Optional — the calculator stays fully usable without any of this. Fill it in to unlock
+            computed spoke length, the expected dish ratio, and per-spoke correction estimates.
+        </p>
+
+        <div class="geometry-controls__group">
+            <h4 class="geometry-controls__group-title">Hub</h4>
+            <div class="geometry-controls__fields">
+                <NumericStepper Label="Left flange offset" Value="_hubLeftMm" ValueChanged="OnHubLeftChanged" Min="0" Step="0.5" Placeholder="mm" />
+                <NumericStepper Label="Right flange offset" Value="_hubRightMm" ValueChanged="OnHubRightChanged" Min="0" Step="0.5" Placeholder="mm" />
+                <NumericStepper Label="Flange PCD" Value="_hubPcdMm" ValueChanged="OnHubPcdChanged" Min="0" Step="1" Placeholder="mm" />
+            </div>
+        </div>
+
+        <div class="geometry-controls__group">
+            <h4 class="geometry-controls__group-title">Rim</h4>
+            <div class="geometry-controls__fields">
+                <NumericStepper Label="ERD" Value="_rimErdMm" ValueChanged="OnRimErdChanged" Min="0" Step="1" Placeholder="mm" />
+                <NumericStepper Label="Manufacturer max tension" Value="_rimMaxTensionKgf" ValueChanged="OnRimMaxTensionChanged" Min="0" Step="5" Placeholder="kgf" />
+            </div>
+        </div>
+
+        <div class="geometry-controls__group">
+            <h4 class="geometry-controls__group-title">Lacing</h4>
+            <div class="geometry-controls__fields">
+                <Select TValue="LacingPattern" Label="Pattern" Options="_lacingOptions" Value="Build.Lacing" ValueChanged="OnLacingChanged" />
+            </div>
+        </div>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private SpokeBuild? _syncedBuild;
+    private double? _hubLeftMm;
+    private double? _hubRightMm;
+    private double? _hubPcdMm;
+    private double? _rimErdMm;
+    private double? _rimMaxTensionKgf;
+
+    private readonly List<SelectOption<LacingPattern>> _lacingOptions =
+    [
+        new(LacingPattern.Radial, "Radial"),
+        new(LacingPattern.Cross1, "1-cross"),
+        new(LacingPattern.Cross2, "2-cross"),
+        new(LacingPattern.Cross3, "3-cross"),
+    ];
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_syncedBuild, Build)) return;
+
+        _syncedBuild = Build;
+        _hubLeftMm = Build.Hub?.CenterToFlangeLeftMm;
+        _hubRightMm = Build.Hub?.CenterToFlangeRightMm;
+        _hubPcdMm = Build.Hub?.FlangePcdMm;
+        _rimErdMm = Build.Rim?.ErdMm;
+        _rimMaxTensionKgf = Build.Rim?.MaxSpokeTensionKgf;
+    }
+
+    private Task OnHubLeftChanged(double? value) { _hubLeftMm = value; return ApplyHub(); }
+    private Task OnHubRightChanged(double? value) { _hubRightMm = value; return ApplyHub(); }
+    private Task OnHubPcdChanged(double? value) { _hubPcdMm = value; return ApplyHub(); }
+
+    /// <summary>Hub geometry only becomes real once all three fields are in — a partial hub would
+    /// otherwise silently feed a zero offset or PCD into the length/dish formulas.</summary>
+    private Task ApplyHub()
+    {
+        Build.Hub = _hubLeftMm is double left && _hubRightMm is double right && _hubPcdMm is double pcd
+            ? new HubGeometry(left, right, pcd, Build.SpokeCount)
+            : null;
+        return NotifyChanged();
+    }
+
+    private Task OnRimErdChanged(double? value) { _rimErdMm = value; return ApplyRim(); }
+    private Task OnRimMaxTensionChanged(double? value) { _rimMaxTensionKgf = value; return ApplyRim(); }
+
+    private Task ApplyRim()
+    {
+        Build.Rim = _rimErdMm is double erd ? new RimGeometry(erd, _rimMaxTensionKgf) : null;
+        return NotifyChanged();
+    }
+
+    private Task OnLacingChanged(LacingPattern value)
+    {
+        Build.Lacing = value;
+        return NotifyChanged();
+    }
+
+    private Task NotifyChanged() => OnChanged.InvokeAsync();
+}

@@ -13,6 +13,14 @@
     margin: 0;
 }
 
+.spoke-table__basis-note {
+    margin: 0 0 var(--knurl-space-2);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-xs-size);
+    line-height: var(--knurl-text-xs-line);
+    color: var(--knurl-color-muted);
+}
+
 .spoke-table__scroll {
     overflow-x: auto;
     border: var(--knurl-elevation-1-border);
@@ -69,6 +77,16 @@
     border: var(--knurl-elevation-1-border);
     border-radius: var(--knurl-radius-sm);
     padding: var(--knurl-space-2);
+}
+
+.spoke-table__correction {
+    font-family: var(--knurl-font-mono);
+    color: var(--knurl-color-text);
+    white-space: nowrap;
+}
+
+.spoke-table__correction--unavailable {
+    color: var(--knurl-color-muted);
 }
 
 .spoke-table__input:focus-visible {

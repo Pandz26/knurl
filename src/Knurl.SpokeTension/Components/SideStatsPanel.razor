@@ -33,6 +33,11 @@ else
                 <InfoContent>@Explain("limits")</InfoContent>
             </StatRow>
         }
+
+        <StatRow Label="Spoke length" Unit="mm">
+            <Value>@(SpokeLengthMm is double length ? length.ToString("F1") : "—")</Value>
+            <InfoContent>@Explain("spoke-length")</InfoContent>
+        </StatRow>
     </StatPanel>
 }
 
@@ -53,6 +58,7 @@ else
     [Parameter, EditorRequired] public WheelSide Side { get; set; }
     [Parameter] public SideAnalysis? Analysis { get; set; }
     [Parameter] public IReadOnlyList<Advisory> Advisories { get; set; } = [];
+    [Parameter] public double? SpokeLengthMm { get; set; }
 
     private static string Explain(string key) =>
         StatExplanations.All.TryGetValue(key, out var explanation) ? explanation.Summary : "";
