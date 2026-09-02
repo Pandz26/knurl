@@ -74,6 +74,10 @@
     color: var(--knurl-color-text);
 }
 
+.calculator__chart {
+    max-width: 480px;
+}
+
 .calculator__stats-panels {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

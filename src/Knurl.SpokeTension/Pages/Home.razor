@@ -64,6 +64,17 @@
     </div>
 </section>
 
+@if (_analysis is not null)
+{
+    <section class="calculator__section">
+        <h2>Chart</h2>
+        <div class="calculator__chart">
+            <RadialChart PointCount="_build.SpokeCount" Series="ChartSeries" MaxValue="ChartMaxValue"
+                         Unit="kgf" Title="Spoke tension by position" />
+        </div>
+    </section>
+}
+
 <section class="calculator__section">
     <h2>Stats</h2>
 
@@ -111,6 +122,37 @@
     private IReadOnlyList<Advisory> LeftAdvisories => _advisories.Where(a => a.Side == WheelSide.Left).ToList();
     private IReadOnlyList<Advisory> RightAdvisories => _advisories.Where(a => a.Side == WheelSide.Right).ToList();
     private IReadOnlyList<Advisory> BuildWideAdvisories => _advisories.Where(a => a.Side is null).ToList();
+
+    private IReadOnlyList<RadialChartSeries> ChartSeries => _analysis is null
+        ? []
+        : [ToChartSeries("Left", "--knurl-color-primary", _analysis.Left), ToChartSeries("Right", "--knurl-color-accent", _analysis.Right)];
+
+    private double ChartMaxValue => RadialChart.RoundUpAxisMax(ChartRawMax());
+
+    private static RadialChartSeries ToChartSeries(string label, string colorVar, SideAnalysis side) => new(
+        label,
+        colorVar,
+        side.Spokes.Select(s => new RadialChartPoint(s.Kgf, s.Status == SpokeStatus.Fail)).ToList(),
+        side.SampleCount > 0 ? side.MeanKgf : null,
+        side.SampleCount > 0 ? side.LowerLimitKgf : null,
+        side.SampleCount > 0 ? side.UpperLimitKgf : null);
+
+    private double ChartRawMax()
+    {
+        if (_analysis is null) return 100;
+
+        double max = 0;
+        foreach (var side in new[] { _analysis.Left, _analysis.Right })
+        {
+            foreach (var spoke in side.Spokes)
+            {
+                if (spoke.Kgf is double kgf) max = Math.Max(max, kgf);
+            }
+            if (side.SampleCount > 0) max = Math.Max(max, side.UpperLimitKgf);
+        }
+
+        return max <= 0 ? 100 : max;
+    }
 
     protected override async Task OnInitializedAsync()
     {
