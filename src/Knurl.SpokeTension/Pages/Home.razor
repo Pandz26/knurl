@@ -57,7 +57,7 @@
 
 <section class="calculator__section">
     <div class="calculator__table-actions">
-        <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy left to right</Button>
+        <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy @LeftLabel to @RightLabel</Button>
     </div>
     @if (AnyCorrectionAvailable)
     {
@@ -67,9 +67,9 @@
         </p>
     }
     <div class="calculator__tables">
-        <SpokeInputTable Side="WheelSide.Left" SpokeSide="_build.Left" SpokeCount="_build.SpokeCount"
+        <SpokeInputTable Label="@LeftLabel" SpokeSide="_build.Left" SpokeCount="_build.SpokeCount"
                           EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Corrections="LeftCorrections" OnChanged="Recalculate" />
-        <SpokeInputTable Side="WheelSide.Right" SpokeSide="_build.Right" SpokeCount="_build.SpokeCount"
+        <SpokeInputTable Label="@RightLabel" SpokeSide="_build.Right" SpokeCount="_build.SpokeCount"
                           EntryMode="_build.EntryMode" Analysis="_analysis?.Right" Corrections="RightCorrections" OnChanged="Recalculate" />
     </div>
 </section>
@@ -93,14 +93,14 @@
         <StatPanel>
             @if (_analysis?.LeftToRightRatioPercent is double measuredRatio)
             {
-                <StatRow Label="Left / right ratio (measured)" Unit="%">
+                <StatRow Label="@($"{LeftLabel} / {RightLabel} ratio (measured)")" Unit="%">
                     <Value>@measuredRatio.ToString("F1")</Value>
                     <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
                 </StatRow>
             }
             @if (ExpectedDishRatioPercent is double expectedRatio)
             {
-                <StatRow Label="Left / right ratio (expected)" Unit="%">
+                <StatRow Label="@($"{LeftLabel} / {RightLabel} ratio (expected)")" Unit="%">
                     <Value>@expectedRatio.ToString("F1")</Value>
                     <InfoContent>@Explain("left-right-ratio-expected")</InfoContent>
                 </StatRow>
@@ -122,8 +122,8 @@
     }
 
     <div class="calculator__stats-panels">
-        <SideStatsPanel Side="WheelSide.Left" Analysis="_analysis?.Left" Advisories="LeftAdvisories" SpokeLengthMm="LeftSpokeLengthMm" />
-        <SideStatsPanel Side="WheelSide.Right" Analysis="_analysis?.Right" Advisories="RightAdvisories" SpokeLengthMm="RightSpokeLengthMm" />
+        <SideStatsPanel Label="@LeftLabel" Analysis="_analysis?.Left" Advisories="LeftAdvisories" SpokeLengthMm="LeftSpokeLengthMm" />
+        <SideStatsPanel Label="@RightLabel" Analysis="_analysis?.Right" Advisories="RightAdvisories" SpokeLengthMm="RightSpokeLengthMm" />
     </div>
 </section>
 
@@ -138,6 +138,9 @@
     private List<SelectOption<string>> _savedBuildOptions = [];
     private string _selectedSavedBuildName = "";
     private string? _statusMessage;
+
+    private string LeftLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Left);
+    private string RightLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Right);
 
     private IReadOnlyList<Advisory> LeftAdvisories => _advisories.Where(a => a.Side == WheelSide.Left).ToList();
     private IReadOnlyList<Advisory> RightAdvisories => _advisories.Where(a => a.Side == WheelSide.Right).ToList();
@@ -165,7 +168,7 @@
 
     private IReadOnlyList<RadialChartSeries> ChartSeries => _analysis is null
         ? []
-        : [ToChartSeries("Left", "--knurl-color-primary", _analysis.Left), ToChartSeries("Right", "--knurl-color-accent", _analysis.Right)];
+        : [ToChartSeries(LeftLabel, "--knurl-color-primary", _analysis.Left), ToChartSeries(RightLabel, "--knurl-color-accent", _analysis.Right)];
 
     private double ChartMaxValue => RadialChart.RoundUpAxisMax(ChartRawMax());
 

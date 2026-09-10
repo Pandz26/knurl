@@ -6,7 +6,7 @@
 
 <div class="spoke-table">
     <div class="spoke-table__header">
-        <h3 class="spoke-table__title">@Side</h3>
+        <h3 class="spoke-table__title">@Label</h3>
         <Button Variant="ButtonVariant.Ghost" OnClick="ClearSide">Clear side</Button>
     </div>
     @if (BasisNote is not null)
@@ -74,7 +74,7 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired] public WheelSide Side { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public SpokeSide SpokeSide { get; set; } = null!;
     [Parameter] public int SpokeCount { get; set; }
     [Parameter] public EntryMode EntryMode { get; set; }

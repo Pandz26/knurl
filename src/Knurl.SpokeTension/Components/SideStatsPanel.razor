@@ -1,8 +1,7 @@
 @using Knurl.SpokeTension.Core.Analysis
-@using Knurl.SpokeTension.Core.Domain
 @using Knurl.SpokeTension.Core.Explanations
 
-<h3 class="side-stats__title">@Side</h3>
+<h3 class="side-stats__title">@Label</h3>
 
 @if (Analysis is null || Analysis.SampleCount == 0)
 {
@@ -55,7 +54,7 @@ else
 }
 
 @code {
-    [Parameter, EditorRequired] public WheelSide Side { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter] public SideAnalysis? Analysis { get; set; }
     [Parameter] public IReadOnlyList<Advisory> Advisories { get; set; } = [];
     [Parameter] public double? SpokeLengthMm { get; set; }

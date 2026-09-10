@@ -1,5 +1,6 @@
 @using Knurl.SpokeTension.Core.Domain
 @using Knurl.SpokeTension.Core.Geometry
+@using Knurl.SpokeTension.Services
 
 <details class="geometry-controls">
     <summary class="geometry-controls__summary">Hub, rim &amp; lacing (optional)</summary>
@@ -13,8 +14,8 @@
         <div class="geometry-controls__group">
             <h4 class="geometry-controls__group-title">Hub</h4>
             <div class="geometry-controls__fields">
-                <NumericStepper Label="Left flange offset" Value="_hubLeftMm" ValueChanged="OnHubLeftChanged" Min="0" Step="0.5" Placeholder="mm" />
-                <NumericStepper Label="Right flange offset" Value="_hubRightMm" ValueChanged="OnHubRightChanged" Min="0" Step="0.5" Placeholder="mm" />
+                <NumericStepper Label="@($"{LeftLabel} flange offset")" Value="_hubLeftMm" ValueChanged="OnHubLeftChanged" Min="0" Step="0.5" Placeholder="mm" />
+                <NumericStepper Label="@($"{RightLabel} flange offset")" Value="_hubRightMm" ValueChanged="OnHubRightChanged" Min="0" Step="0.5" Placeholder="mm" />
                 <NumericStepper Label="Flange PCD" Value="_hubPcdMm" ValueChanged="OnHubPcdChanged" Min="0" Step="1" Placeholder="mm" />
             </div>
         </div>
@@ -46,6 +47,9 @@
     private double? _hubPcdMm;
     private double? _rimErdMm;
     private double? _rimMaxTensionKgf;
+
+    private string LeftLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Left);
+    private string RightLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Right);
 
     private readonly List<SelectOption<LacingPattern>> _lacingOptions =
     [

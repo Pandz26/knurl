@@ -48,7 +48,7 @@ public static class WheelAdvisor
             advisories.Add(new Advisory(
                 AdvisorySeverity.Danger,
                 "max-tension-exceeded",
-                $"Spoke {spoke.Index} ({side}) is at {kgf:F1} kgf, at or above the rim's stated maximum of {maxKgf:F1} kgf.",
+                $"Spoke {spoke.Index} is at {kgf:F1} kgf, at or above the rim's stated maximum of {maxKgf:F1} kgf.",
                 side,
                 spoke.Index));
         }
@@ -67,7 +67,7 @@ public static class WheelAdvisor
             advisories.Add(new Advisory(
                 AdvisorySeverity.Danger,
                 "slack-spoke",
-                $"Spoke {spoke.Index} ({side}) is at {kgf:F1} kgf — below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
+                $"Spoke {spoke.Index} is at {kgf:F1} kgf — below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
                 side,
                 spoke.Index));
         }
@@ -110,7 +110,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Warning,
             "outside-target-window",
-            $"{side} mean tension ({sideAnalysis.MeanKgf:F1} kgf) is outside the selected target window.",
+            $"Mean tension ({sideAnalysis.MeanKgf:F1} kgf) is outside the selected target window.",
             side,
             null));
     }
@@ -129,7 +129,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "stddev-elevated",
-            $"{side} standard deviation is {coefficientOfVariation:P0} of the mean — {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
+            $"Standard deviation is {coefficientOfVariation:P0} of the mean — {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
             side,
             null));
     }
@@ -141,7 +141,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "partial-side",
-            $"{side} has {sideAnalysis.SampleCount} of {build.SpokeCount} spokes entered — statistics are provisional.",
+            $"{sideAnalysis.SampleCount} of {build.SpokeCount} spokes entered — statistics are provisional.",
             side,
             null));
     }

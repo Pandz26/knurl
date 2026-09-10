@@ -83,6 +83,17 @@ against.
 
 ## Dish: why the two sides run different tensions
 
+A note on terminology before the maths: this document uses "left"/"right" purely
+as generic algebra subscripts for "the two sides" — they carry no claim about
+which physical side of the bike is meant. Spoke Tension's own UI never labels a
+side "Left" or "Right" either, since a wheelbuilder orients by what's attached
+to the hub, not by which way they happen to be facing the truing stand. It
+labels the two sides by role instead — drive/non-drive for a rear wheel,
+rotor/non-rotor for a front disc wheel, or side A/side B (with a note that
+equal tension is expected) for a symmetric front rim-brake wheel — while
+leaving the underlying data model (and everything below) entirely agnostic to
+which is which.
+
 Most hubs aren't centred between their flanges. A rear hub is pushed
 sideways to leave room for the cassette; a disc-brake hub (front or rear)
 is pushed sideways to leave room for the rotor. Either way, the **rim**

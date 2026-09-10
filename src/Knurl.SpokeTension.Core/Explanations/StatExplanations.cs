@@ -23,11 +23,11 @@ public static class StatExplanations
             "#why-tension-evenness-is-judged-within-a-side-never-across-sides"),
         new(
             "left-right-ratio-measured",
-            "Left side mean ÷ right side mean, as a percentage — the practical dish check from your actual readings.",
+            "One side's mean tension divided by the other's (in the order named above), as a percentage — the practical dish check from your actual readings.",
             "#dish-why-the-two-sides-run-different-tensions"),
         new(
             "left-right-ratio-expected",
-            "The dish ratio your hub's flange offsets predict, from a simplified force-balance model. Compare it to the measured ratio — a large gap usually means the hub isn't centred between the dropouts.",
+            "The dish ratio your hub's flange offsets predict, from a simplified force-balance model, in the same order named above. Compare it to the measured ratio — a large gap usually means the hub isn't centred between the dropouts.",
             "#dish-why-the-two-sides-run-different-tensions"),
         new(
             "target-window",

@@ -1,6 +1,7 @@
 @using Knurl.SpokeTension.Core.Domain
 @using Knurl.SpokeTension.Core.Presets
 @using Knurl.SpokeTension.Core.Profiles
+@using Knurl.SpokeTension.Services
 
 <div class="build-controls">
     <label class="build-controls__field">
@@ -10,6 +11,8 @@
 
     <NumericStepper Label="Spoke count" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
                      Min="SpokeBuild.MinSpokeCount" Max="SpokeBuild.MaxSpokeCount" Step="2" />
+
+    <Select TValue="WheelType" Label="Wheel type" Options="_wheelTypeOptions" Value="Build.WheelType" ValueChanged="OnWheelTypeChanged" />
 
     <Select TValue="EntryMode" Label="Entry mode" Options="_entryModeOptions" Value="Build.EntryMode" ValueChanged="OnEntryModeChanged" />
 
@@ -37,6 +40,11 @@
     </p>
 }
 
+@if (WheelSideLabels.SymmetryNote(Build.WheelType) is string symmetryNote)
+{
+    <p class="build-controls__wheel-type-note">@symmetryNote</p>
+}
+
 @code {
     [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
     [Parameter] public IReadOnlyList<SpokeProfile> Profiles { get; set; } = [];
@@ -56,6 +64,13 @@
     [
         new(EntryMode.MeterReading, "Meter reading"),
         new(EntryMode.DirectKgf, "Direct kgf"),
+    ];
+
+    private readonly List<SelectOption<WheelType>> _wheelTypeOptions =
+    [
+        new(WheelType.Rear, WheelSideLabels.DisplayName(WheelType.Rear)),
+        new(WheelType.FrontDisc, WheelSideLabels.DisplayName(WheelType.FrontDisc)),
+        new(WheelType.FrontRimBrake, WheelSideLabels.DisplayName(WheelType.FrontRimBrake)),
     ];
 
     private readonly List<SelectOption<VarianceTolerance>> _varianceOptions =
@@ -90,6 +105,12 @@
     private Task OnSpokeCountChanged(double? value)
     {
         Build.SpokeCount = (int)(value ?? SpokeBuild.DefaultSpokeCount);
+        return NotifyChanged();
+    }
+
+    private Task OnWheelTypeChanged(WheelType value)
+    {
+        Build.WheelType = value;
         return NotifyChanged();
     }
 

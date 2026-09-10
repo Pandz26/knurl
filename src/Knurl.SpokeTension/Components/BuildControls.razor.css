@@ -40,3 +40,11 @@
 .build-controls__preset-note a {
     color: var(--knurl-color-accent);
 }
+
+.build-controls__wheel-type-note {
+    margin-top: var(--knurl-space-3);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-muted);
+}

@@ -25,6 +25,10 @@ public sealed class SpokeBuild
 
     public string SpokeProfileId { get; set; } = "";
     public EntryMode EntryMode { get; set; } = EntryMode.MeterReading;
+
+    /// <summary>Purely a labelling concern — see <see cref="WheelType"/>. Every calculation in this
+    /// namespace stays agnostic to it.</summary>
+    public WheelType WheelType { get; set; } = WheelType.Rear;
     public VarianceTolerance Variance { get; set; } = VarianceTolerance.Fifteen;
     public TargetWindow TargetWindow { get; set; } = TargetWindow.DefaultRearDriveSide;
     public SpokeSide Left { get; init; } = new();
