@@ -20,10 +20,8 @@
 @if (_build.EntryMode == EntryMode.MeterReading && _selectedProfile is { Unverified: true } profile)
 {
     <div class="calculator__banner">
-        <strong>Unverified profile - "@profile.DisplayName".</strong>
-        These calibration points are placeholders, not your meter's real chart.
+        <strong>"@profile.DisplayName" isn't verified yet.</strong>
         @profile.Comment
-        See the project's <code>docs/spoke-tension.md</code> for how to replace them.
     </div>
 }
 
