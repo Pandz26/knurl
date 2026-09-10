@@ -67,9 +67,9 @@
         </p>
     }
     <div class="calculator__tables">
-        <SpokeInputTable Label="@LeftLabel" SpokeSide="_build.Left" SpokeCount="_build.SpokeCount"
+        <SpokeInputTable Label="@LeftLabel" SpokeSide="_build.Left" SpokeCount="_build.SpokeCountPerSide"
                           EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Corrections="LeftCorrections" OnChanged="Recalculate" />
-        <SpokeInputTable Label="@RightLabel" SpokeSide="_build.Right" SpokeCount="_build.SpokeCount"
+        <SpokeInputTable Label="@RightLabel" SpokeSide="_build.Right" SpokeCount="_build.SpokeCountPerSide"
                           EntryMode="_build.EntryMode" Analysis="_analysis?.Right" Corrections="RightCorrections" OnChanged="Recalculate" />
     </div>
 </section>
@@ -79,7 +79,7 @@
     <section class="calculator__section">
         <h2>Chart</h2>
         <div class="calculator__chart">
-            <RadialChart PointCount="_build.SpokeCount" Series="ChartSeries" MaxValue="ChartMaxValue"
+            <RadialChart PointCount="_build.SpokeCountPerSide" Series="ChartSeries" MaxValue="ChartMaxValue"
                          Unit="kgf" Title="Spoke tension by position" />
         </div>
     </section>

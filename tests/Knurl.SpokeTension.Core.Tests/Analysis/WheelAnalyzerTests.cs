@@ -100,11 +100,11 @@ public class WheelAnalyzerTests
     [Fact]
     public void ReadingsListShorterThanSpokeCount_DoesNotThrow()
     {
-        var build = DirectKgfBuild(16, [100, 100]); // only 2 of 16 spokes have readings
+        var build = DirectKgfBuild(16, [100, 100]); // only 2 of 16 total (8 per side) spokes have readings
 
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 
-        Assert.Equal(build.SpokeCount, analysis.Right.Spokes.Count);
+        Assert.Equal(build.SpokeCountPerSide, analysis.Right.Spokes.Count);
         Assert.Equal(2, analysis.Right.SampleCount);
     }
 
@@ -197,5 +197,18 @@ public class WheelAnalyzerTests
         var build = new SpokeBuild { SpokeCount = requested };
 
         Assert.InRange(build.SpokeCount, SpokeBuild.MinSpokeCount, SpokeBuild.MaxSpokeCount);
+    }
+
+    [Theory]
+    [InlineData(32, 32)]  // already even — unchanged
+    [InlineData(33, 34)]  // odd, mid-range — rounds up
+    [InlineData(47, 48)]  // odd, one below the (even) max — still rounds up, stays in range
+    [InlineData(17, 18)]  // odd, one above the (even) min — rounds up
+    public void SpokeCount_RoundsOddInputUpToEven(int requested, int expected)
+    {
+        var build = new SpokeBuild { SpokeCount = requested };
+
+        Assert.Equal(expected, build.SpokeCount);
+        Assert.Equal(expected / 2, build.SpokeCountPerSide);
     }
 }

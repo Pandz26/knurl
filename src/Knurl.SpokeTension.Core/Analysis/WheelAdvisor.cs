@@ -80,7 +80,7 @@ public static class WheelAdvisor
 
         // A partial side's mean can drift far from its true value by chance. Require both sides
         // fully entered before treating the ratio as meaningful enough to warn on.
-        if (analysis.Left.SampleCount < build.SpokeCount || analysis.Right.SampleCount < build.SpokeCount) return;
+        if (analysis.Left.SampleCount < build.SpokeCountPerSide || analysis.Right.SampleCount < build.SpokeCountPerSide) return;
 
         double expected;
         try
@@ -136,12 +136,12 @@ public static class WheelAdvisor
 
     private static void AddPartialSideInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
     {
-        if (sideAnalysis.SampleCount == 0 || sideAnalysis.SampleCount >= build.SpokeCount) return;
+        if (sideAnalysis.SampleCount == 0 || sideAnalysis.SampleCount >= build.SpokeCountPerSide) return;
 
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "partial-side",
-            $"{sideAnalysis.SampleCount} of {build.SpokeCount} spokes entered — statistics are provisional.",
+            $"{sideAnalysis.SampleCount} of {build.SpokeCountPerSide} spokes entered — statistics are provisional.",
             side,
             null));
     }

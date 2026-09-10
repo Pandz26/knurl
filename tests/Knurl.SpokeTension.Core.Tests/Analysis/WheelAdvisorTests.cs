@@ -45,19 +45,21 @@ public class WheelAdvisorTests
     [Fact]
     public void SlackDanger_FiresBelowThresholdFractionOfMean_NotAboveIt()
     {
-        // 31 spokes at 100kgf plus one outlier: mean = (3100+X)/32, threshold = 20% of that mean.
-        // Solving X = 0.2*mean(X) gives the fixed point X ≈ 19.496855 — the outlier value at which
-        // it sits exactly on its own threshold. Test comfortably on each side of that point rather
-        // than exactly on it, since the outlier affects the very mean it's compared against.
-        const double fixedPoint = 19.4968553459119;
+        // SpokeCount 32 total => 16 per side. 15 spokes at 100kgf plus one outlier on that side:
+        // mean = (1500+X)/16, threshold = 20% of that mean. Solving X = 0.2*mean(X) for the fixed
+        // point gives 16X = 0.2*(1500+X) => 15.8X = 300 => X = 1500/79 — the outlier value at which
+        // it sits exactly on its own threshold. Computed rather than transcribed by hand to avoid a
+        // copy error in a 13-digit repeating decimal. Test comfortably on each side of that point
+        // rather than exactly on it, since the outlier affects the very mean it's compared against.
+        const double fixedPoint = 1500.0 / 79.0;
 
         bool DangerFiresFor(double outlierKgf)
         {
             var build = new SpokeBuild { SpokeCount = 32, EntryMode = EntryMode.DirectKgf };
-            var readings = Enumerable.Repeat<double?>(100.0, 31).ToList();
+            var readings = Enumerable.Repeat<double?>(100.0, 15).ToList();
             readings.Add(outlierKgf);
             build.Right.Readings.AddRange(readings);
-            build.Left.Readings.AddRange(Enumerable.Repeat<double?>(100.0, 32));
+            build.Left.Readings.AddRange(Enumerable.Repeat<double?>(100.0, 16));
 
             var advisories = WheelAdvisor.GetAdvisories(build, WheelAnalyzer.Analyze(build, null));
             return advisories.Any(a => a.Code == "slack-spoke" && a.Side == WheelSide.Right);

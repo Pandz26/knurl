@@ -28,7 +28,7 @@ public static class WheelAnalyzer
 
     private static SideAnalysis AnalyzeSide(WheelSide side, SpokeSide spokeSide, SpokeBuild build, SpokeProfile? profile)
     {
-        int spokeCount = build.SpokeCount;
+        int spokeCount = build.SpokeCountPerSide;
         var kgfPerSpoke = new double?[spokeCount];
         var emptyStatusPerSpoke = new SpokeStatus[spokeCount];
 

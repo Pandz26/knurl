@@ -17,11 +17,26 @@ public sealed class SpokeBuild
     public string Name { get; set; } = "";
 
     private int _spokeCount = DefaultSpokeCount;
+
+    /// <summary>
+    /// The wheel's total spoke count — as stamped on the hub or counted at the rim, not the count
+    /// on one side — split evenly across <see cref="Left"/> and <see cref="Right"/>. Always even:
+    /// an odd input rounds up to the next even number after clamping to
+    /// [<see cref="MinSpokeCount"/>, <see cref="MaxSpokeCount"/>], which stays in range only
+    /// because both of those bounds are themselves even.
+    /// </summary>
     public int SpokeCount
     {
         get => _spokeCount;
-        set => _spokeCount = Math.Clamp(value, MinSpokeCount, MaxSpokeCount);
+        set
+        {
+            int clamped = Math.Clamp(value, MinSpokeCount, MaxSpokeCount);
+            _spokeCount = clamped % 2 == 0 ? clamped : clamped + 1;
+        }
     }
+
+    /// <summary>Spokes on one side — always exactly half of <see cref="SpokeCount"/>.</summary>
+    public int SpokeCountPerSide => SpokeCount / 2;
 
     public string SpokeProfileId { get; set; } = "";
     public EntryMode EntryMode { get; set; } = EntryMode.MeterReading;

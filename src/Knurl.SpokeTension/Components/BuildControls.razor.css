@@ -48,3 +48,16 @@
     line-height: var(--knurl-text-sm-line);
     color: var(--knurl-color-muted);
 }
+
+.build-controls__spoke-count {
+    display: flex;
+    flex-direction: column;
+    gap: var(--knurl-space-1);
+}
+
+.build-controls__spoke-count-per-side {
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-xs-size);
+    line-height: var(--knurl-text-xs-line);
+    color: var(--knurl-color-muted);
+}

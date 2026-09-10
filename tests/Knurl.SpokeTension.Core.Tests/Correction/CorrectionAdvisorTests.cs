@@ -175,7 +175,7 @@ public class CorrectionAdvisorTests
 
         var corrections = CorrectionAdvisor.EstimateForSide(build, WheelSide.Right, analysis.Right, spokeLengthMm: 260, thinSectionDiameterMm: 2.0);
 
-        Assert.Equal(build.SpokeCount, corrections.Count);
+        Assert.Equal(build.SpokeCountPerSide, corrections.Count);
         Assert.False(corrections[1].IsAvailable); // no reading entered for spoke 2
         Assert.True(corrections[0].IsAvailable);
         Assert.Equal(CorrectionTargetBasis.SideMean, corrections[0].Basis); // mean 105 is inside the default [90,120] window

@@ -9,8 +9,11 @@
         <input class="build-controls__text" type="text" value="@Build.Name" @onchange="OnNameChanged" placeholder="e.g. Rear wheel, DT Swiss 240" />
     </label>
 
-    <NumericStepper Label="Spoke count" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
-                     Min="SpokeBuild.MinSpokeCount" Max="SpokeBuild.MaxSpokeCount" Step="2" />
+    <div class="build-controls__spoke-count">
+        <NumericStepper Label="Total spokes (both sides)" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
+                         Min="SpokeBuild.MinSpokeCount" Max="SpokeBuild.MaxSpokeCount" Step="2" />
+        <span class="build-controls__spoke-count-per-side">@Build.SpokeCountPerSide per side</span>
+    </div>
 
     <Select TValue="WheelType" Label="Wheel type" Options="_wheelTypeOptions" Value="Build.WheelType" ValueChanged="OnWheelTypeChanged" />
 
