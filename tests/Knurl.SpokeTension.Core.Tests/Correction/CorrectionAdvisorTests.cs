@@ -150,7 +150,7 @@ public class CorrectionAdvisorTests
     {
         // An entire side sitting well under the target window: correcting toward its own mean
         // (60) would leave it exactly as under-tensioned as it started. It must correct toward
-        // the window midpoint (105) instead — i.e. every spoke gets told to tighten.
+        // the window midpoint (105) instead - i.e. every spoke gets told to tighten.
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf };
         build.Right.Readings.AddRange(Enumerable.Repeat<double?>(60.0, 16));
         build.TargetWindow = new TargetWindow(90, 120);

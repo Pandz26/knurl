@@ -9,7 +9,7 @@ public class TensionConverterTests
     private static readonly SpokeProfile Increasing = Profile(
         (10, 50), (15, 70), (20, 100), (25, 160));
 
-    // Ascending reading, descending kgf — exercises the direction-agnostic inverse.
+    // Ascending reading, descending kgf - exercises the direction-agnostic inverse.
     private static readonly SpokeProfile Decreasing = Profile(
         (10, 200), (15, 150), (20, 100), (25, 50));
 

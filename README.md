@@ -1,8 +1,8 @@
-# spokelab — home of the Knurl tools
+# spokelab - home of the Knurl tools
 
 A personal collection of small, self-contained web tools that share one
 visual identity ("Knurl") and one .NET solution. Each tool is a standalone
-Blazor WebAssembly app — no server, no database, no auth — published as
+Blazor WebAssembly app - no server, no database, no auth - published as
 static files and installable as an offline-capable PWA. They all pull their
 look from the same design tokens.
 
@@ -10,11 +10,11 @@ look from the same design tokens.
 
 | App | What it does | Status |
 |---|---|---|
-| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator — independent left/right analysis, meter-reading or direct-kgf entry, pass/fail against a configurable tolerance, plus wheel-geometry-aware advisories (see [`docs/wheel-theory.md`](./docs/wheel-theory.md)) | In progress — Core calculation library and the shared Design library are in; calculator UI is next |
+| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator - independent left/right analysis, meter-reading or direct-kgf entry, pass/fail against a configurable tolerance, plus wheel-geometry-aware advisories (see [`docs/wheel-theory.md`](./docs/wheel-theory.md)) | In progress - Core calculation library and the shared Design library are in; calculator UI is next |
 
 ## Brand
 
-The Knurl identity — colour palette, type scale, spacing, logo — lives in
+The Knurl identity - colour palette, type scale, spacing, logo - lives in
 [`brand/`](./brand). `brand/tokens.json` is the single source of truth for
 every colour/spacing/type value used anywhere in this repo; see
 [`brand/BRAND.md`](./brand/BRAND.md) for usage rules.
@@ -58,4 +58,4 @@ See [`CLAUDE.md`](./CLAUDE.md) for C# conventions and
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE).
+MIT - see [`LICENSE`](./LICENSE).

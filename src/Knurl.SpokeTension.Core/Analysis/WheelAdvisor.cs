@@ -67,7 +67,7 @@ public static class WheelAdvisor
             advisories.Add(new Advisory(
                 AdvisorySeverity.Danger,
                 "slack-spoke",
-                $"Spoke {spoke.Index} is at {kgf:F1} kgf — below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
+                $"Spoke {spoke.Index} is at {kgf:F1} kgf - below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
                 side,
                 spoke.Index));
         }
@@ -89,7 +89,7 @@ public static class WheelAdvisor
         }
         catch (ArgumentException)
         {
-            return; // malformed hub geometry (e.g. zero offset) — nothing sensible to compare against
+            return; // malformed hub geometry (e.g. zero offset) - nothing sensible to compare against
         }
 
         double divergence = DishCalculator.DivergenceFraction(measured, expected);
@@ -98,7 +98,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Warning,
             "dish-divergence",
-            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} — this suggests a dish error (the hub isn't centred between the dropouts).",
+            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} - this suggests a dish error (the hub isn't centred between the dropouts).",
             null,
             null));
     }
@@ -124,12 +124,12 @@ public static class WheelAdvisor
 
         string qualifier = coefficientOfVariation <= build.StdDevAcceptableThresholdFraction
             ? $"within the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable, but not tight"
-            : $"beyond the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable — tension is uneven across this side";
+            : $"beyond the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable - tension is uneven across this side";
 
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "stddev-elevated",
-            $"Standard deviation is {coefficientOfVariation:P0} of the mean — {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
+            $"Standard deviation is {coefficientOfVariation:P0} of the mean - {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
             side,
             null));
     }
@@ -141,7 +141,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "partial-side",
-            $"{sideAnalysis.SampleCount} of {build.SpokeCountPerSide} spokes entered — statistics are provisional.",
+            $"{sideAnalysis.SampleCount} of {build.SpokeCountPerSide} spokes entered - statistics are provisional.",
             side,
             null));
     }

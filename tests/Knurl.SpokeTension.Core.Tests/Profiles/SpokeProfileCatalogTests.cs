@@ -13,7 +13,7 @@ public class SpokeProfileCatalogTests
               "displayName": "Round 2.0mm",
               "description": "Round 2.0mm plain-gauge spoke",
               "unverified": true,
-              "comment": "Placeholder — replace with your meter's chart.",
+              "comment": "Placeholder - replace with your meter's chart.",
               "calibrationPoints": [
                 { "reading": 10, "kgf": 50 },
                 { "reading": 20, "kgf": 100 }
@@ -33,7 +33,7 @@ public class SpokeProfileCatalogTests
         Assert.Equal("Round 2.0mm", profile.DisplayName);
         Assert.Equal("Round 2.0mm plain-gauge spoke", profile.Description);
         Assert.True(profile.Unverified);
-        Assert.Equal("Placeholder — replace with your meter's chart.", profile.Comment);
+        Assert.Equal("Placeholder - replace with your meter's chart.", profile.Comment);
         Assert.Equal(2, profile.CalibrationPoints.Count);
         Assert.Equal(10, profile.CalibrationPoints[0].Reading);
         Assert.Equal(50, profile.CalibrationPoints[0].Kgf);

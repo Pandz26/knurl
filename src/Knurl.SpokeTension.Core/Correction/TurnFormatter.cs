@@ -1,7 +1,7 @@
 namespace Knurl.SpokeTension.Core.Correction;
 
 /// <summary>Rounds a raw turn count to the nearest eighth-turn and renders it as a mechanic reads
-/// a spoke wrench — "tighten ¼ turn (estimate)" — never as a raw decimal.</summary>
+/// a spoke wrench - "tighten ¼ turn (estimate)" - never as a raw decimal.</summary>
 public static class TurnFormatter
 {
     private static readonly string[] EighthGlyphs = ["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"];
@@ -15,7 +15,7 @@ public static class TurnFormatter
         double rounded = RoundToNearestEighth(rawTurns);
 
         if (rounded == 0)
-            return (0, CorrectionDirection.None, "at target — no adjustment needed");
+            return (0, CorrectionDirection.None, "at target - no adjustment needed");
 
         var direction = rounded > 0 ? CorrectionDirection.Tighten : CorrectionDirection.Loosen;
         string verb = direction == CorrectionDirection.Tighten ? "tighten" : "loosen";

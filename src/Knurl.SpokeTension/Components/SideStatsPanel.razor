@@ -16,7 +16,7 @@ else
         </StatRow>
 
         <StatRow Label="Std dev" Unit="kgf">
-            <Value>@(Analysis.SampleCount >= 2 ? Analysis.StdDevKgf.ToString("F1") : "—")</Value>
+            <Value>@(Analysis.SampleCount >= 2 ? Analysis.StdDevKgf.ToString("F1") : "-")</Value>
             <InfoContent>@Explain("stddev")</InfoContent>
         </StatRow>
 
@@ -34,7 +34,7 @@ else
         }
 
         <StatRow Label="Spoke length" Unit="mm">
-            <Value>@(SpokeLengthMm is double length ? length.ToString("F1") : "—")</Value>
+            <Value>@(SpokeLengthMm is double length ? length.ToString("F1") : "-")</Value>
             <InfoContent>@Explain("spoke-length")</InfoContent>
         </StatRow>
     </StatPanel>

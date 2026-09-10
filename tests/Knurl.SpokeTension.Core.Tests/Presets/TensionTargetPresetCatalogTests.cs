@@ -29,7 +29,7 @@ public class TensionTargetPresetCatalogTests
               "displayName": "Carbon clincher",
               "minKgf": null,
               "maxKgf": null,
-              "source": "No figures given deliberately — carbon tension limits are set per rim by its layup.",
+              "source": "No figures given deliberately - carbon tension limits are set per rim by its layup.",
               "sourceUrl": null,
               "note": "Enter your rim manufacturer's stated maximum tension."
             }
@@ -130,7 +130,7 @@ public class TensionTargetPresetCatalogTests
         Assert.NotNull(discAlloy.SourceUrl);
         Assert.Contains("velocityusa.com", discAlloy.SourceUrl, StringComparison.OrdinalIgnoreCase);
 
-        // No primary manufacturer source exists for the track preset — it must say so, not link to one.
+        // No primary manufacturer source exists for the track preset - it must say so, not link to one.
         var track = presets.Single(p => p.Id == "track");
         Assert.NotNull(track.MinKgf);
         Assert.Null(track.SourceUrl);

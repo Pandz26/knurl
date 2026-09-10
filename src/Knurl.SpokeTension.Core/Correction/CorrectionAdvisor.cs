@@ -7,12 +7,12 @@ namespace Knurl.SpokeTension.Core.Correction;
 /// Estimates the nipple-turn correction to bring a spoke to its side's resolved target tension,
 /// from ΔT ≈ (A·E/L)·Δx (Hooke's law for the spoke as an elastic rod), scaled by a real-world
 /// efficiency factor since actual tension change per turn is consistently smaller than the ideal
-/// -elastic model predicts (spoke bedding, elbow seating, rim deflection, thread compliance —
+/// -elastic model predicts (spoke bedding, elbow seating, rim deflection, thread compliance -
 /// see docs/wheel-theory.md). Always an estimate; never treat the output as exact.
 /// </summary>
 public static class CorrectionAdvisor
 {
-    /// <summary>Stainless spoke wire, as specified for this model — not measured per build.</summary>
+    /// <summary>Stainless spoke wire, as specified for this model - not measured per build.</summary>
     public const double SteelYoungsModulusNPerMm2 = 200_000; // 200 GPa
 
     public const double KgfToNewtons = 9.80665;
@@ -72,7 +72,7 @@ public static class CorrectionAdvisor
     }
 
     /// <summary>Estimates corrections for every spoke on one side, targeting the resolved target
-    /// (see <see cref="ResolveTarget"/>) — the side's own mean if it's within the target window,
+    /// (see <see cref="ResolveTarget"/>) - the side's own mean if it's within the target window,
     /// otherwise the window's midpoint.</summary>
     public static IReadOnlyList<SpokeCorrection> EstimateForSide(
         SpokeBuild build,

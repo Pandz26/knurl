@@ -4,7 +4,7 @@ namespace Knurl.SpokeTension.Core.Domain;
 
 /// <summary>
 /// A named wheel build: its spoke count, spoke type, tolerance settings, both sides' readings,
-/// and optional hub/rim geometry. Every threshold here is a mutable, user-overridable default —
+/// and optional hub/rim geometry. Every threshold here is a mutable, user-overridable default -
 /// none of the advisory logic that consumes them hard-codes a threshold of its own. See
 /// docs/wheel-theory.md for what each one means and why it's a convention, not a law.
 /// </summary>
@@ -19,8 +19,8 @@ public sealed class SpokeBuild
     private int _spokeCount = DefaultSpokeCount;
 
     /// <summary>
-    /// The wheel's total spoke count — as stamped on the hub or counted at the rim, not the count
-    /// on one side — split evenly across <see cref="Left"/> and <see cref="Right"/>. Always even:
+    /// The wheel's total spoke count - as stamped on the hub or counted at the rim, not the count
+    /// on one side - split evenly across <see cref="Left"/> and <see cref="Right"/>. Always even:
     /// an odd input rounds up to the next even number after clamping to
     /// [<see cref="MinSpokeCount"/>, <see cref="MaxSpokeCount"/>], which stays in range only
     /// because both of those bounds are themselves even.
@@ -35,13 +35,13 @@ public sealed class SpokeBuild
         }
     }
 
-    /// <summary>Spokes on one side — always exactly half of <see cref="SpokeCount"/>.</summary>
+    /// <summary>Spokes on one side - always exactly half of <see cref="SpokeCount"/>.</summary>
     public int SpokeCountPerSide => SpokeCount / 2;
 
     public string SpokeProfileId { get; set; } = "";
     public EntryMode EntryMode { get; set; } = EntryMode.MeterReading;
 
-    /// <summary>Purely a labelling concern — see <see cref="WheelType"/>. Every calculation in this
+    /// <summary>Purely a labelling concern - see <see cref="WheelType"/>. Every calculation in this
     /// namespace stays agnostic to it.</summary>
     public WheelType WheelType { get; set; } = WheelType.Rear;
     public VarianceTolerance Variance { get; set; } = VarianceTolerance.Fifteen;
@@ -49,7 +49,7 @@ public sealed class SpokeBuild
     public SpokeSide Left { get; init; } = new();
     public SpokeSide Right { get; init; } = new();
 
-    /// <summary>Optional hub measurements. The build stays fully usable without them — dish
+    /// <summary>Optional hub measurements. The build stays fully usable without them - dish
     /// prediction and spoke length simply become unavailable.</summary>
     public HubGeometry? Hub { get; set; }
 
@@ -75,10 +75,10 @@ public sealed class SpokeBuild
     public double StdDevAcceptableThresholdFraction { get; set; } = 0.20;
 
     /// <summary>Nipple thread pitch, in threads per inch. Default 56 TPI, the common spoke nipple
-    /// standard — configurable since not every nipple uses it.</summary>
+    /// standard - configurable since not every nipple uses it.</summary>
     public double ThreadPitchTpi { get; set; } = 56.0;
 
     /// <summary>Real-world fraction of the ideal-elastic nipple-turn model that actually converts
-    /// to tension change. Default 0.65 — a tuned convention, not a derived constant.</summary>
+    /// to tension change. Default 0.65 - a tuned convention, not a derived constant.</summary>
     public double CorrectionEfficiency { get; set; } = 0.65;
 }

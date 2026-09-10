@@ -3,7 +3,7 @@ namespace Knurl.SpokeTension.Core.Profiles;
 /// <summary>
 /// A spoke type's deflection-meter calibration curve. <see cref="CalibrationPoints"/> must be
 /// ordered by ascending <see cref="CalibrationPoint.Reading"/> and monotonic in
-/// <see cref="CalibrationPoint.Kgf"/> (either direction) — see <see cref="TensionConverter"/>.
+/// <see cref="CalibrationPoint.Kgf"/> (either direction) - see <see cref="TensionConverter"/>.
 /// </summary>
 public sealed record SpokeProfile
 {
@@ -20,7 +20,7 @@ public sealed record SpokeProfile
     public required IReadOnlyList<CalibrationPoint> CalibrationPoints { get; init; }
 
     /// <summary>
-    /// Diameter, in mm, at the spoke's thinnest point — its plain gauge for a straight spoke, or
+    /// Diameter, in mm, at the spoke's thinnest point - its plain gauge for a straight spoke, or
     /// the middle (butted) gauge for a butted spoke, since that's the section that dominates how
     /// much the spoke stretches under load. Optional: null when not known, which makes the nipple-
     /// turn correction estimate unavailable for this profile (it can't be guessed).

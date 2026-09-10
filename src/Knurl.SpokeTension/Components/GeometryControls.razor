@@ -7,7 +7,7 @@
 
     <div class="geometry-controls__body">
         <p class="geometry-controls__caveat">
-            Optional — the calculator stays fully usable without any of this. Fill it in to unlock
+            Optional - the calculator stays fully usable without any of this. Fill it in to unlock
             computed spoke length, the expected dish ratio, and per-spoke correction estimates.
         </p>
 
@@ -75,7 +75,7 @@
     private Task OnHubRightChanged(double? value) { _hubRightMm = value; return ApplyHub(); }
     private Task OnHubPcdChanged(double? value) { _hubPcdMm = value; return ApplyHub(); }
 
-    /// <summary>Hub geometry only becomes real once all three fields are in — a partial hub would
+    /// <summary>Hub geometry only becomes real once all three fields are in - a partial hub would
     /// otherwise silently feed a zero offset or PCD into the length/dish formulas.</summary>
     private Task ApplyHub()
     {

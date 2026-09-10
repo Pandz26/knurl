@@ -3,7 +3,7 @@ namespace Knurl.SpokeTension.Core.Geometry;
 /// <summary>
 /// The lateral-force-balance model of dish: T_left / T_right = offset_right / offset_left. A
 /// standard simplified wheelbuilding model (assumes equal spoke length both sides), not a
-/// first-principles structural analysis — see docs/wheel-theory.md.
+/// first-principles structural analysis - see docs/wheel-theory.md.
 /// </summary>
 public static class DishCalculator
 {

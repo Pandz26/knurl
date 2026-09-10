@@ -5,10 +5,10 @@ namespace Knurl.SpokeTension.Core.Geometry;
 /// <summary>
 /// The standard spoke-length formula: two circles (rim hole circle, hub flange circle) separated
 /// by an axial offset, connected by a chord whose angular offset comes from the lacing cross
-/// number. This is a build aid — a starting figure to check against a manufacturer's calculator,
+/// number. This is a build aid - a starting figure to check against a manufacturer's calculator,
 /// not a substitute for one. It deliberately omits the small (~1mm) nipple-seat correction some
 /// calculators subtract, since that correction is rim/nipple-specific and not one of this tool's
-/// inputs — treat the result as very slightly long, not exact to the millimetre.
+/// inputs - treat the result as very slightly long, not exact to the millimetre.
 /// </summary>
 public static class SpokeLengthCalculator
 {

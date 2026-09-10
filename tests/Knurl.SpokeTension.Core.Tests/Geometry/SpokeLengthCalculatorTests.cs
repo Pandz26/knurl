@@ -10,7 +10,7 @@ public class SpokeLengthCalculatorTests
     // calculators (rim hole circle radius R, hub flange circle radius r, axial offset d, angle
     // between hub/rim holes a = 4*pi*crosses/spokeCount): L = sqrt(R^2 + r^2 - 2*R*r*cos(a) + d^2).
     // This tool deliberately omits the small (~1mm) nipple-seat correction some calculators
-    // subtract — see the class doc comment on SpokeLengthCalculator.
+    // subtract - see the class doc comment on SpokeLengthCalculator.
 
     [Fact]
     public void ComputeMm_RadialLacing_MatchesReferenceValue()

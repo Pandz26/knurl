@@ -4,7 +4,7 @@ namespace Knurl.SpokeTension.Core.Correction;
 
 /// <summary>
 /// An estimated nipple-turn correction for one spoke, rounded to the nearest eighth-turn.
-/// Always an estimate — see docs/wheel-theory.md's nipple-rotation section.
+/// Always an estimate - see docs/wheel-theory.md's nipple-rotation section.
 /// </summary>
 public sealed record SpokeCorrection(
     int SpokeIndex,

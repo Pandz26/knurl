@@ -200,10 +200,10 @@ public class WheelAnalyzerTests
     }
 
     [Theory]
-    [InlineData(32, 32)]  // already even — unchanged
-    [InlineData(33, 34)]  // odd, mid-range — rounds up
-    [InlineData(47, 48)]  // odd, one below the (even) max — still rounds up, stays in range
-    [InlineData(17, 18)]  // odd, one above the (even) min — rounds up
+    [InlineData(32, 32)]  // already even - unchanged
+    [InlineData(33, 34)]  // odd, mid-range - rounds up
+    [InlineData(47, 48)]  // odd, one below the (even) max - still rounds up, stays in range
+    [InlineData(17, 18)]  // odd, one above the (even) min - rounds up
     public void SpokeCount_RoundsOddInputUpToEven(int requested, int expected)
     {
         var build = new SpokeBuild { SpokeCount = requested };

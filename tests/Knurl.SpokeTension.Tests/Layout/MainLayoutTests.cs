@@ -12,7 +12,7 @@ namespace Knurl.SpokeTension.Tests.Layout;
 /// MainLayout is what the Blazor Router actually instantiates as DefaultLayout, wrapping
 /// AppShell (from Knurl.Design) around whatever page is routed. A parameter-shape mismatch
 /// between them (e.g. AppShell expecting Body instead of ChildContent) only throws at
-/// SetParametersAsync time — it compiles fine and only fails when something actually renders.
+/// SetParametersAsync time - it compiles fine and only fails when something actually renders.
 /// These tests render that exact composition so that failure shows up here, not as a blank
 /// page in the browser.
 /// </summary>

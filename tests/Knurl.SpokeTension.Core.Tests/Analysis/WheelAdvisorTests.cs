@@ -47,7 +47,7 @@ public class WheelAdvisorTests
     {
         // SpokeCount 32 total => 16 per side. 15 spokes at 100kgf plus one outlier on that side:
         // mean = (1500+X)/16, threshold = 20% of that mean. Solving X = 0.2*mean(X) for the fixed
-        // point gives 16X = 0.2*(1500+X) => 15.8X = 300 => X = 1500/79 — the outlier value at which
+        // point gives 16X = 0.2*(1500+X) => 15.8X = 300 => X = 1500/79 - the outlier value at which
         // it sits exactly on its own threshold. Computed rather than transcribed by hand to avoid a
         // copy error in a 13-digit repeating decimal. Test comfortably on each side of that point
         // rather than exactly on it, since the outlier affects the very mean it's compared against.
@@ -91,7 +91,7 @@ public class WheelAdvisorTests
     {
         var hub = new HubGeometry(CenterToFlangeLeftMm: 20, CenterToFlangeRightMm: 20, FlangePcdMm: 45, SpokeHoleCount: 16); // expected ratio 100%
 
-        // Wildly diverging ratio (200%), but the right side only has 1 of 16 spokes entered —
+        // Wildly diverging ratio (200%), but the right side only has 1 of 16 spokes entered -
         // its mean isn't trustworthy yet, so the warning must not fire.
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf, Hub = hub };
         build.Left.Readings.AddRange(Enumerable.Repeat<double?>(100.0, 16));

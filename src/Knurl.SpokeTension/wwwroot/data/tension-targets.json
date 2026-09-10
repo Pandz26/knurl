@@ -7,14 +7,14 @@
       "maxKgf": 90,
       "source": "Mavic technical manual, \"Conditions of Use for a Rim\": \"Mavic recommends spoke tensions between 70 and 90 kg (for a front or rear wheel on the free wheel side with a crossed 3 pattern).\" Stated for the drive/free-wheel side, 3-cross, on Mavic's rim-brake alloy wheels.",
       "sourceUrl": "https://technicalmanual.mavic.com/tech-mavic/technical_manual/data/docs/products/2_119.pdf",
-      "note": "This is one manufacturer's own figure for their rim-brake alloy rims (drive side, 3-cross) — other manufacturers' alloy rim-brake rims may specify a meaningfully different range (for comparison, Velocity USA's own general guidance is 110-130 kgf). Always defer to your specific rim manufacturer's stated maximum tension when given; treat this as a starting point only, and add or edit a preset to match your rim."
+      "note": "This is one manufacturer's own figure for their rim-brake alloy rims (drive side, 3-cross) - other manufacturers' alloy rim-brake rims may specify a meaningfully different range (for comparison, Velocity USA's own general guidance is 110-130 kgf). Always defer to your specific rim manufacturer's stated maximum tension when given; treat this as a starting point only, and add or edit a preset to match your rim."
     },
     {
       "id": "disc-alloy",
       "displayName": "Disc-brake alloy clincher",
       "minKgf": 110,
       "maxKgf": 130,
-      "source": "Velocity USA technical page: \"We recommend building to spoke tension between 110 kgf and 130 kgf.\" This is Velocity's general guidance across their alloy rim range — their own page does not split it by rim-brake vs. disc.",
+      "source": "Velocity USA technical page: \"We recommend building to spoke tension between 110 kgf and 130 kgf.\" This is Velocity's general guidance across their alloy rim range - their own page does not split it by rim-brake vs. disc.",
       "sourceUrl": "https://www.velocityusa.com/tech/rims/",
       "note": "Applied here to the disc-alloy category as a working range, though the source itself isn't disc-specific. Always defer to your specific rim manufacturer's stated maximum tension when given; treat this as a starting point only, and add or edit a preset to match your rim."
     },
@@ -23,18 +23,18 @@
       "displayName": "Carbon clincher",
       "minKgf": null,
       "maxKgf": null,
-      "source": "No figures given deliberately. Carbon rim tension limits are set by each rim's specific layup and vary widely between models and manufacturers — a generalised range would be misleading and could invite over-tensioning a rim it isn't safe for.",
+      "source": "No figures given deliberately. Carbon rim tension limits are set by each rim's specific layup and vary widely between models and manufacturers - a generalised range would be misleading and could invite over-tensioning a rim it isn't safe for.",
       "sourceUrl": null,
-      "note": "Enter your rim manufacturer's own stated maximum tension in the build's Rim field before tensioning a carbon wheel. Do not substitute a generic range here — over-tensioning a carbon rim can crack the spoke bed or delaminate it, and the safe limit is specific to your exact rim model."
+      "note": "Enter your rim manufacturer's own stated maximum tension in the build's Rim field before tensioning a carbon wheel. Do not substitute a generic range here - over-tensioning a carbon rim can crack the spoke bed or delaminate it, and the safe limit is specific to your exact rim model."
     },
     {
       "id": "track",
       "displayName": "Track / fixed-gear (pista)",
       "minKgf": 110,
       "maxKgf": 135,
-      "source": "No primary manufacturer source found for a general track/pista figure — track rim tension isn't standardised by any one manufacturer's public documentation the way some road alloy ranges are. This range reflects repeated wheelbuilding-community consensus (forum discussion, not a technical manual): commonly cited standard-build tensions around 100-110 kgf, with symmetrically-built track wheels reported built higher, to 130 kgf or beyond.",
+      "source": "No primary manufacturer source found for a general track/pista figure - track rim tension isn't standardised by any one manufacturer's public documentation the way some road alloy ranges are. This range reflects repeated wheelbuilding-community consensus (forum discussion, not a technical manual): commonly cited standard-build tensions around 100-110 kgf, with symmetrically-built track wheels reported built higher, to 130 kgf or beyond.",
       "sourceUrl": null,
-      "note": "This is a community rule of thumb, not a documented rim spec — treat it with more caution than the sourced presets above. Always defer to your specific rim manufacturer's stated maximum tension when given, and add or edit a preset to match your rim."
+      "note": "This is a community rule of thumb, not a documented rim spec - treat it with more caution than the sourced presets above. Always defer to your specific rim manufacturer's stated maximum tension when given, and add or edit a preset to match your rim."
     }
   ]
 }

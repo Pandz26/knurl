@@ -45,7 +45,7 @@
                         </td>
                         @if (EntryMode == EntryMode.MeterReading)
                         {
-                            <td class="spoke-table__kgf">@(spoke?.Kgf is double kgf ? kgf.ToString("F1") : "—")</td>
+                            <td class="spoke-table__kgf">@(spoke?.Kgf is double kgf ? kgf.ToString("F1") : "-")</td>
                         }
                         <td>
                             @if (spoke is { Status: not SpokeStatus.Empty })
@@ -62,7 +62,7 @@
                                 }
                                 else
                                 {
-                                    <span class="spoke-table__correction--unavailable" title="@correction?.UnavailableReason">—</span>
+                                    <span class="spoke-table__correction--unavailable" title="@correction?.UnavailableReason">-</span>
                                 }
                             </td>
                         }
@@ -85,7 +85,7 @@
     private string? BasisNote => Corrections?.FirstOrDefault(c => c.IsAvailable)?.Basis switch
     {
         CorrectionTargetBasis.SideMean => "Corrections aim at this side's own mean tension.",
-        CorrectionTargetBasis.TargetWindowMidpoint => "This side's mean is outside the target window — corrections aim at the window's midpoint instead.",
+        CorrectionTargetBasis.TargetWindowMidpoint => "This side's mean is outside the target window - corrections aim at the window's midpoint instead.",
         _ => null,
     };
 
@@ -142,6 +142,6 @@
         SpokeStatus.Pass => "Pass",
         SpokeStatus.Fail => "Fail",
         SpokeStatus.OutOfMeterRange => "Out of range",
-        _ => "—",
+        _ => "-",
     };
 }

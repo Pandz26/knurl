@@ -13,14 +13,14 @@
 @inject BuildStorageService Storage
 @inject IJSRuntime JS
 
-<PageTitle>Knurl — Spoke Tension</PageTitle>
+<PageTitle>Knurl - Spoke Tension</PageTitle>
 
 <h1>Spoke Tension</h1>
 
 @if (_build.EntryMode == EntryMode.MeterReading && _selectedProfile is { Unverified: true } profile)
 {
     <div class="calculator__banner">
-        <strong>Unverified profile — "@profile.DisplayName".</strong>
+        <strong>Unverified profile - "@profile.DisplayName".</strong>
         These calibration points are placeholders, not your meter's real chart.
         @profile.Comment
         See the project's <code>docs/spoke-tension.md</code> for how to replace them.
@@ -62,7 +62,7 @@
     @if (AnyCorrectionAvailable)
     {
         <p class="calculator__note">
-            Turning one spoke changes tension on its neighbours — re-measure after a few adjustments
+            Turning one spoke changes tension on its neighbours - re-measure after a few adjustments
             rather than working straight down the list.
         </p>
     }
@@ -149,7 +149,7 @@
     private double? LeftSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Left);
     private double? RightSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Right);
 
-    /// <summary>The force-balance dish prediction from hub geometry alone — guards the same zero-offset
+    /// <summary>The force-balance dish prediction from hub geometry alone - guards the same zero-offset
     /// case <see cref="DishCalculator.ExpectedLeftToRightRatioPercent"/> would otherwise throw on.</summary>
     private double? ExpectedDishRatioPercent => _build.Hub is { CenterToFlangeLeftMm: > 0 } hub
         ? DishCalculator.ExpectedLeftToRightRatioPercent(hub)
