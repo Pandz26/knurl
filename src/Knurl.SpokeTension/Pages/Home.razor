@@ -57,6 +57,10 @@
     <div class="calculator__table-actions">
         <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy @LeftLabel to @RightLabel</Button>
     </div>
+    @if (ReadingRangeText is not null)
+    {
+        <p class="calculator__reading-range">@ReadingRangeText</p>
+    }
     @if (AnyCorrectionAvailable)
     {
         <p class="calculator__note">
@@ -146,6 +150,21 @@
 
     private double? LeftSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Left);
     private double? RightSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Right);
+
+    /// <summary>The selected profile's valid reading range, shown near the tables so it's obvious
+    /// before entry which readings will convert rather than come back flagged out of range.</summary>
+    private string? ReadingRangeText
+    {
+        get
+        {
+            if (_build.EntryMode != EntryMode.MeterReading || _selectedProfile is not { } profile) return null;
+
+            double min = profile.CalibrationPoints[0].Reading;
+            double max = profile.CalibrationPoints[^1].Reading;
+            string gauge = profile.ThinSectionDiameterMm is double d ? $"{d:0.0}mm" : profile.DisplayName;
+            return $"{gauge}: readings {min:0.#}-{max:0.#}";
+        }
+    }
 
     /// <summary>The force-balance dish prediction from hub geometry alone - guards the same zero-offset
     /// case <see cref="DishCalculator.ExpectedLeftToRightRatioPercent"/> would otherwise throw on.</summary>

@@ -10,7 +10,7 @@ public static class WheelAnalyzer
     /// <summary>
     /// <paramref name="profile"/> is required for <see cref="EntryMode.MeterReading"/> builds; pass
     /// <c>null</c> for <see cref="EntryMode.DirectKgf"/> builds, or when the selected profile can't
-    /// be resolved (every meter-mode spoke is then reported as <see cref="SpokeStatus.OutOfMeterRange"/>).
+    /// be resolved (every meter-mode spoke is then reported as <see cref="SpokeStatus.ProfileUnavailable"/>).
     /// </summary>
     public static WheelAnalysis Analyze(SpokeBuild build, SpokeProfile? profile)
     {
@@ -49,15 +49,20 @@ public static class WheelAnalyzer
 
             if (profile is null)
             {
-                emptyStatusPerSpoke[i] = SpokeStatus.OutOfMeterRange;
+                emptyStatusPerSpoke[i] = SpokeStatus.ProfileUnavailable;
                 continue;
             }
 
             var conversion = TensionConverter.ToKgf(profile, raw.Value);
-            emptyStatusPerSpoke[i] = SpokeStatus.OutOfMeterRange;
             if (conversion.IsOk)
             {
                 kgfPerSpoke[i] = conversion.Value;
+            }
+            else
+            {
+                emptyStatusPerSpoke[i] = conversion.Status == ConversionStatus.BelowRange
+                    ? SpokeStatus.BelowMeterRange
+                    : SpokeStatus.AboveMeterRange;
             }
         }
 

@@ -133,7 +133,9 @@
     {
         SpokeStatus.Pass => BadgeVariant.Pass,
         SpokeStatus.Fail => BadgeVariant.Fail,
-        SpokeStatus.OutOfMeterRange => BadgeVariant.Warn,
+        SpokeStatus.BelowMeterRange => BadgeVariant.Warn,
+        SpokeStatus.AboveMeterRange => BadgeVariant.Warn,
+        SpokeStatus.ProfileUnavailable => BadgeVariant.Warn,
         _ => BadgeVariant.Neutral,
     };
 
@@ -141,7 +143,9 @@
     {
         SpokeStatus.Pass => "Pass",
         SpokeStatus.Fail => "Fail",
-        SpokeStatus.OutOfMeterRange => "Out of range",
+        SpokeStatus.BelowMeterRange => "Below range",
+        SpokeStatus.AboveMeterRange => "Above range",
+        SpokeStatus.ProfileUnavailable => "No profile",
         _ => "-",
     };
 }

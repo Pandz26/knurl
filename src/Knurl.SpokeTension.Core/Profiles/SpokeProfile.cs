@@ -11,6 +11,19 @@ public sealed record SpokeProfile
     public required string DisplayName { get; init; }
     public required string Description { get; init; }
 
+    /// <summary>
+    /// Which physical meter this calibration curve came from, e.g. "TOOPRE TL-P03". A deflection
+    /// reading only means anything relative to the meter that produced it, so this disambiguates
+    /// profiles if you ever own a second meter - null for placeholder profiles not tied to a real
+    /// one. Display names also spell the meter out (e.g. "TOOPRE TL-P03 - Round 1.8mm") so it's
+    /// visible in the picker without relying on this field alone.
+    /// </summary>
+    public string? Meter { get; init; }
+
+    /// <summary>Where this calibration data comes from, e.g. "TOOPRE TL-P03 printed conversion card
+    /// (Convertible Table)". Null for placeholder profiles that don't cite a real source.</summary>
+    public string? Source { get; init; }
+
     /// <summary>True when the calibration points are placeholders, not the meter manufacturer's chart.</summary>
     public bool Unverified { get; init; }
 

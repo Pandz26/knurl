@@ -23,6 +23,9 @@ public static class WheelAdvisor
         AddSlackDangers(advisories, build, WheelSide.Left, analysis.Left);
         AddSlackDangers(advisories, build, WheelSide.Right, analysis.Right);
 
+        AddMeterRangeAdvisories(advisories, WheelSide.Left, analysis.Left);
+        AddMeterRangeAdvisories(advisories, WheelSide.Right, analysis.Right);
+
         AddDishDivergenceWarning(advisories, build, analysis);
 
         AddTargetWindowWarning(advisories, WheelSide.Left, analysis.Left);
@@ -70,6 +73,37 @@ public static class WheelAdvisor
                 $"Spoke {spoke.Index} is at {kgf:F1} kgf - below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
                 side,
                 spoke.Index));
+        }
+    }
+
+    /// <summary>
+    /// A reading that falls outside the selected profile's calibrated range means something is
+    /// wrong upstream of the number itself, not just that the spoke is over- or under-tensioned -
+    /// surface the likely causes in the order worth checking them, per docs/spoke-tension.md.
+    /// </summary>
+    private static void AddMeterRangeAdvisories(List<Advisory> advisories, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        foreach (var spoke in sideAnalysis.Spokes)
+        {
+            switch (spoke.Status)
+            {
+                case SpokeStatus.AboveMeterRange:
+                    advisories.Add(new Advisory(
+                        AdvisorySeverity.Warning,
+                        "meter-range-above",
+                        $"Spoke {spoke.Index}'s reading is above this profile's measurable range. Most likely, in order: the wrong gauge profile is selected, a butted spoke was read on the wrong column, or the spoke is genuinely over-tensioned.",
+                        side,
+                        spoke.Index));
+                    break;
+                case SpokeStatus.BelowMeterRange:
+                    advisories.Add(new Advisory(
+                        AdvisorySeverity.Warning,
+                        "meter-range-below",
+                        $"Spoke {spoke.Index}'s reading is below this profile's measurable range - most likely a slack spoke, or the wrong gauge profile selected.",
+                        side,
+                        spoke.Index));
+                    break;
+            }
         }
     }
 

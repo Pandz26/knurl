@@ -164,7 +164,7 @@ public class WheelAnalyzerTests
     }
 
     [Fact]
-    public void MeterReadingMode_ConvertsThroughProfile_AndFlagsOutOfRangeReadings()
+    public void MeterReadingMode_ConvertsThroughProfile_AndFlagsOutOfRangeReadingsByDirection()
     {
         var profile = new SpokeProfile
         {
@@ -174,8 +174,8 @@ public class WheelAnalyzerTests
             CalibrationPoints = [new CalibrationPoint(10, 50), new CalibrationPoint(20, 100)],
         };
 
-        var build = new SpokeBuild { SpokeCount = 3, EntryMode = EntryMode.MeterReading, Variance = VarianceTolerance.Twenty };
-        build.Right.Readings.AddRange([10, 15, 25]); // 25 is out of range
+        var build = new SpokeBuild { SpokeCount = 4, EntryMode = EntryMode.MeterReading, Variance = VarianceTolerance.Twenty };
+        build.Right.Readings.AddRange([10, 15, 25, 5]); // 25 is above the table, 5 is below it
 
         var analysis = WheelAnalyzer.Analyze(build, profile);
 
@@ -184,9 +184,11 @@ public class WheelAnalyzerTests
         Assert.Equal(50.0, analysis.Right.Spokes[0].Kgf);
         Assert.Equal(SpokeStatus.Pass, analysis.Right.Spokes[1].Status);
         Assert.Equal(75.0, analysis.Right.Spokes[1].Kgf);
-        Assert.Equal(SpokeStatus.OutOfMeterRange, analysis.Right.Spokes[2].Status);
+        Assert.Equal(SpokeStatus.AboveMeterRange, analysis.Right.Spokes[2].Status);
         Assert.Null(analysis.Right.Spokes[2].Kgf);
-        Assert.Equal(2, analysis.Right.SampleCount); // out-of-range reading excluded from the sample
+        Assert.Equal(SpokeStatus.BelowMeterRange, analysis.Right.Spokes[3].Status);
+        Assert.Null(analysis.Right.Spokes[3].Kgf);
+        Assert.Equal(2, analysis.Right.SampleCount); // both out-of-range readings excluded from the sample
     }
 
     [Theory]
