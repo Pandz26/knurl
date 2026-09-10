@@ -35,6 +35,15 @@
       "source": "No primary manufacturer source found for a general track/pista figure - track rim tension isn't standardised by any one manufacturer's public documentation the way some road alloy ranges are. This range reflects repeated wheelbuilding-community consensus (forum discussion, not a technical manual): commonly cited standard-build tensions around 100-110 kgf, with symmetrically-built track wheels reported built higher, to 130 kgf or beyond.",
       "sourceUrl": null,
       "note": "This is a community rule of thumb, not a documented rim spec - treat it with more caution than the sourced presets above. Always defer to your specific rim manufacturer's stated maximum tension when given, and add or edit a preset to match your rim."
+    },
+    {
+      "id": "touring-36h-rear",
+      "displayName": "Loaded touring (36h rear, drive side)",
+      "minKgf": 110,
+      "maxKgf": 120,
+      "source": "No primary manufacturer source found for a touring-specific figure - loaded touring wheel tension isn't standardised by any one manufacturer's public documentation the way some road alloy ranges are. This range reflects wheelbuilding-community consensus and touring-specific builder practice (forum discussion and practitioner writing, not a technical manual), not any one rim or hub manufacturer's stated spec.",
+      "sourceUrl": null,
+      "note": "Deliberately built toward the top of a rim's safe tension range rather than the middle: a loaded touring wheel carries far more into the rim than an unloaded one, and its dominant failure mode is spokes losing tension and going slack under that load, not over-tensioning. This is a community rule of thumb, not a documented rim spec - treat it with more caution than the sourced presets above. Always defer to your specific rim manufacturer's stated maximum tension when given, and add or edit a preset to match your rim."
     }
   ]
 }

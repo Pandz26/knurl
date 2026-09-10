@@ -71,6 +71,7 @@ public class CorrectionAdvisorTests
         Assert.Null(result.Turns);
         Assert.Null(result.Basis);
         Assert.NotNull(result.UnavailableReason);
+        Assert.Equal(CorrectionUnavailableReason.MissingGeometry, result.UnavailableReasonCode);
     }
 
     [Fact]
@@ -83,6 +84,7 @@ public class CorrectionAdvisorTests
         Assert.False(result.IsAvailable);
         Assert.Null(result.Turns);
         Assert.NotNull(result.UnavailableReason);
+        Assert.Equal(CorrectionUnavailableReason.MissingThinSectionDiameter, result.UnavailableReasonCode);
     }
 
     [Theory]
@@ -177,6 +179,7 @@ public class CorrectionAdvisorTests
 
         Assert.Equal(build.SpokeCountPerSide, corrections.Count);
         Assert.False(corrections[1].IsAvailable); // no reading entered for spoke 2
+        Assert.Equal(CorrectionUnavailableReason.NoReading, corrections[1].UnavailableReasonCode);
         Assert.True(corrections[0].IsAvailable);
         Assert.Equal(CorrectionTargetBasis.SideMean, corrections[0].Basis); // mean 105 is inside the default [90,120] window
     }

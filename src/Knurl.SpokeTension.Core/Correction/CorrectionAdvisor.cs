@@ -52,10 +52,10 @@ public static class CorrectionAdvisor
         if (efficiency <= 0) throw new ArgumentOutOfRangeException(nameof(efficiency), efficiency, "Efficiency factor must be positive.");
 
         if (spokeLengthMm is not double lengthMm)
-            return SpokeCorrection.Unavailable(spokeIndex, side, "Needs hub and rim geometry to compute spoke length.");
+            return SpokeCorrection.Unavailable(spokeIndex, side, CorrectionUnavailableReason.MissingGeometry, "Needs hub and rim geometry to compute spoke length.");
 
         if (thinSectionDiameterMm is not double diameterMm)
-            return SpokeCorrection.Unavailable(spokeIndex, side, "Needs the spoke profile's thin-section diameter.");
+            return SpokeCorrection.Unavailable(spokeIndex, side, CorrectionUnavailableReason.MissingThinSectionDiameter, "Needs the spoke profile's thin-section diameter.");
 
         double deltaTNewtons = (targetKgf - currentKgf) * KgfToNewtons;
         double radiusMm = diameterMm / 2.0;
@@ -68,7 +68,7 @@ public static class CorrectionAdvisor
         double rawTurns = physicalDeltaXMm / pitchMmPerTurn;
 
         var (rounded, direction, display) = TurnFormatter.Format(rawTurns);
-        return new SpokeCorrection(spokeIndex, side, true, rounded, direction, display, null, basis);
+        return new SpokeCorrection(spokeIndex, side, true, rounded, direction, display, null, null, basis);
     }
 
     /// <summary>Estimates corrections for every spoke on one side, targeting the resolved target
@@ -91,7 +91,7 @@ public static class CorrectionAdvisor
         {
             if (spoke.Kgf is not double currentKgf || sideAnalysis.SampleCount == 0)
             {
-                results.Add(SpokeCorrection.Unavailable(spoke.Index, side, "No reading for this spoke."));
+                results.Add(SpokeCorrection.Unavailable(spoke.Index, side, CorrectionUnavailableReason.NoReading, "No reading for this spoke."));
                 continue;
             }
 

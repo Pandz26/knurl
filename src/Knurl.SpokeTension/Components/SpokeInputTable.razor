@@ -60,9 +60,13 @@
                                 {
                                     @correction.Display
                                 }
+                                else if (correction is null || correction.UnavailableReasonCode == CorrectionUnavailableReason.NoReading)
+                                {
+                                    <span class="spoke-table__correction--unavailable">-</span>
+                                }
                                 else
                                 {
-                                    <span class="spoke-table__correction--unavailable" title="@correction?.UnavailableReason">-</span>
+                                    <Badge Variant="BadgeVariant.Warn" title="@correction.UnavailableReason">@ShortUnavailableLabel(correction.UnavailableReasonCode)</Badge>
                                 }
                             </td>
                         }
@@ -147,5 +151,16 @@
         SpokeStatus.AboveMeterRange => "Above range",
         SpokeStatus.ProfileUnavailable => "No profile",
         _ => "-",
+    };
+
+    /// <summary>A short, table-cell-sized label for why a correction isn't available - the fuller
+    /// explanation still rides along as the badge's title tooltip. Distinguishing this from the
+    /// bare "-" used when there's simply no reading matters: without it, "can't compute this" and
+    /// "no adjustment needed" would both look like nothing at all.</summary>
+    private static string ShortUnavailableLabel(CorrectionUnavailableReason? reason) => reason switch
+    {
+        CorrectionUnavailableReason.MissingGeometry => "No geometry",
+        CorrectionUnavailableReason.MissingThinSectionDiameter => "No profile",
+        _ => "Unavailable",
     };
 }

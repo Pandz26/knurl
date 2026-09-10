@@ -68,6 +68,10 @@
             rather than working straight down the list.
         </p>
     }
+    @if (!AnyCorrectionAvailable && CorrectionBlockedReason is not null)
+    {
+        <p class="calculator__note">@CorrectionBlockedReason</p>
+    }
     <div class="calculator__tables">
         <SpokeInputTable Label="@LeftLabel" SpokeSide="_build.Left" SpokeCount="_build.SpokeCountPerSide"
                           EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Corrections="LeftCorrections" OnChanged="Recalculate" />
@@ -182,6 +186,29 @@
 
     private bool AnyCorrectionAvailable =>
         (LeftCorrections?.Any(c => c.IsAvailable) ?? false) || (RightCorrections?.Any(c => c.IsAvailable) ?? false);
+
+    private bool AnyReadingEntered => (_analysis?.Left.SampleCount ?? 0) > 0 || (_analysis?.Right.SampleCount ?? 0) > 0;
+
+    /// <summary>Names the specific fields blocking every correction estimate, once there's at least
+    /// one reading a correction could apply to - the per-row badge says "no geometry" or "no
+    /// profile" in a few characters, this says exactly what to go fill in.</summary>
+    private string? CorrectionBlockedReason
+    {
+        get
+        {
+            if (!AnyReadingEntered) return null;
+
+            List<string> missing = [];
+            if (_build.Hub is null) missing.Add("hub flange offsets and PCD");
+            if (_build.Rim is null) missing.Add("rim ERD");
+            if (_build.Hub is not null && _build.Rim is not null && _selectedProfile?.ThinSectionDiameterMm is null)
+                missing.Add("a spoke profile with a known thin-section diameter");
+
+            return missing.Count == 0
+                ? null
+                : $"Correction estimates need {string.Join(" and ", missing)} - fill in \"Hub, rim & lacing\" above, or pick a profile with a known gauge, to see which nipple to turn.";
+        }
+    }
 
     private IReadOnlyList<RadialChartSeries> ChartSeries => _analysis is null
         ? []

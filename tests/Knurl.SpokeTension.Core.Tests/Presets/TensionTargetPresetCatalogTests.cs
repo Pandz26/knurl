@@ -104,14 +104,14 @@ public class TensionTargetPresetCatalogTests
     }
 
     [Fact]
-    public void Parse_TheShippedTensionTargetsFile_ParsesWithFourPresets()
+    public void Parse_TheShippedTensionTargetsFile_ParsesWithFivePresets()
     {
         string path = FindShippedDataFile();
         string json = File.ReadAllText(path);
 
         var presets = TensionTargetPresetCatalog.Parse(json);
 
-        Assert.Equal(4, presets.Count);
+        Assert.Equal(5, presets.Count);
         Assert.All(presets, p => Assert.Contains("manufacturer", p.Note, StringComparison.OrdinalIgnoreCase));
 
         var carbon = presets.Single(p => p.Id == "carbon-clincher");
@@ -135,6 +135,16 @@ public class TensionTargetPresetCatalogTests
         Assert.NotNull(track.MinKgf);
         Assert.Null(track.SourceUrl);
         Assert.Contains("no primary manufacturer source", track.Source, StringComparison.OrdinalIgnoreCase);
+
+        // Loaded touring is built toward the top of the range, not the middle - same "no primary
+        // source" honesty as track, plus the window itself must actually sit near the top of a
+        // typical alloy rim's safe range rather than centred in it.
+        var touring = presets.Single(p => p.Id == "touring-36h-rear");
+        Assert.Equal(110, touring.MinKgf);
+        Assert.Equal(120, touring.MaxKgf);
+        Assert.Null(touring.SourceUrl);
+        Assert.Contains("no primary manufacturer source", touring.Source, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("top of", touring.Note, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string FindShippedDataFile()
