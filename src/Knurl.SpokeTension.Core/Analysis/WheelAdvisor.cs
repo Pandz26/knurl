@@ -1,5 +1,6 @@
 using Knurl.SpokeTension.Core.Domain;
 using Knurl.SpokeTension.Core.Geometry;
+using Knurl.SpokeTension.Core.Text;
 
 namespace Knurl.SpokeTension.Core.Analysis;
 
@@ -74,7 +75,7 @@ public static class WheelAdvisor
             advisories.Add(new Advisory(
                 AdvisorySeverity.Danger,
                 "slack-spoke",
-                $"Spoke {spoke.Index} is at {kgf:F1} kgf - below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
+                $"Spoke {spoke.Index} is at {kgf:F1} kgf - below {Percent.Of(build.SlackThresholdFraction)} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
                 side,
                 spoke.Index,
                 new AdvisoryFigures { Kgf = kgf, ReferenceKgf = sideAnalysis.MeanKgf, Fraction = build.SlackThresholdFraction }));
@@ -137,7 +138,7 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Warning,
             "dish-divergence",
-            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} - this suggests a dish error (the rim isn't centred over the hub).",
+            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {Percent.Of(build.DishDivergenceThresholdFraction)} - this suggests a dish error (the rim isn't centred over the hub).",
             null,
             null,
             new AdvisoryFigures { MeasuredPercent = measured, ExpectedPercent = expected, Fraction = build.DishDivergenceThresholdFraction }));
@@ -191,13 +192,13 @@ public static class WheelAdvisor
         if (coefficientOfVariation <= build.StdDevGoodThresholdFraction) return;
 
         string qualifier = coefficientOfVariation <= build.StdDevAcceptableThresholdFraction
-            ? $"within the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable, but not tight"
-            : $"beyond the ±{build.StdDevAcceptableThresholdFraction:P0} range generally considered acceptable - tension is uneven across this side";
+            ? $"within the ±{Percent.Of(build.StdDevAcceptableThresholdFraction)} range generally considered acceptable, but not tight"
+            : $"beyond the ±{Percent.Of(build.StdDevAcceptableThresholdFraction)} range generally considered acceptable - tension is uneven across this side";
 
         advisories.Add(new Advisory(
             AdvisorySeverity.Info,
             "stddev-elevated",
-            $"Standard deviation is {coefficientOfVariation:P0} of the mean - {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
+            $"Standard deviation is {Percent.Of(coefficientOfVariation)} of the mean - {qualifier}. As a rule of thumb, ±{Percent.Of(build.StdDevGoodThresholdFraction)} is a well-built wheel.",
             side,
             null,
             new AdvisoryFigures

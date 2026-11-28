@@ -1,5 +1,6 @@
 using Knurl.SpokeTension.Core.Analysis;
 using Knurl.SpokeTension.Core.Domain;
+using Knurl.SpokeTension.Core.Text;
 
 namespace Knurl.SpokeTension.Services;
 
@@ -24,7 +25,7 @@ public static class AdvisoryText
                 $"{spoke} is at {kgf:F0} kgf - at or over your rim's limit of {max:F0} kgf. Don't tighten it any further; loosen it back under the limit.",
 
             "slack-spoke" when f is { Kgf: double kgf, Fraction: double fraction } =>
-                $"{spoke} is very loose ({kgf:F0} kgf, less than {fraction:P0} of the side's average). Very loose spokes break early - tighten this one first.",
+                $"{spoke} is very loose ({kgf:F0} kgf, less than {Percent.Of(fraction)} of the side's average). Very loose spokes break early - tighten this one first.",
 
             "meter-range-above" =>
                 $"{spoke}: the reading is higher than your meter's chart goes for this spoke type. First check you picked the right spoke type (thinner spokes read higher). If it's right, this spoke may be too tight.",
@@ -45,8 +46,8 @@ public static class AdvisoryText
 
             "stddev-elevated" when f is { Fraction: double spread, GoodFraction: double good, AcceptableFraction: double acceptable } =>
                 spread <= acceptable
-                    ? $"{sideName} is fairly even, but not tight: its spokes typically differ from the average by about {spread:P0}. A well-built wheel is usually within about {good:P0}."
-                    : $"{sideName} is uneven: its spokes typically differ from the average by about {spread:P0}. A well-built wheel is usually within about {good:P0}.",
+                    ? $"{sideName} is fairly even, but not tight: its spokes typically differ from the average by about {Percent.Of(spread)}. A well-built wheel is usually within about {Percent.Of(good)}."
+                    : $"{sideName} is uneven: its spokes typically differ from the average by about {Percent.Of(spread)}. A well-built wheel is usually within about {Percent.Of(good)}.",
 
             "partial-side" when f is { Count: int count, Total: int total } =>
                 $"{sideName}: {count} of {total} spokes entered so far - the advice firms up once they're all in.",

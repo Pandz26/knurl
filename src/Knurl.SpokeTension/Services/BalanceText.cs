@@ -1,6 +1,7 @@
 using Knurl.SpokeTension.Core.Balance;
 using Knurl.SpokeTension.Core.Correction;
 using Knurl.SpokeTension.Core.Domain;
+using Knurl.SpokeTension.Core.Text;
 
 namespace Knurl.SpokeTension.Services;
 
@@ -18,7 +19,7 @@ public static class BalanceText
         string reference = side.TargetBasis == CorrectionTargetBasis.TargetWindowMidpoint
             ? "the middle of its target tension"
             : "the side's average";
-        string band = $"within ±{varianceFraction:P0} of {reference}";
+        string band = $"within ±{Percent.Of(varianceFraction)} of {reference}";
         string progress = side.AllEntered ? "" : $" {side.Entered} of {side.SpokeCount} spokes entered so far.";
 
         if (side.NeedingWork == 0)
