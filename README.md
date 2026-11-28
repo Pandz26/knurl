@@ -10,7 +10,7 @@ look from the same design tokens.
 
 | App | What it does | Status |
 |---|---|---|
-| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator - independent left/right analysis, meter-reading or direct-kgf entry, pass/fail against a configurable tolerance, plus wheel-geometry-aware advisories (see [`docs/wheel-theory.md`](./docs/wheel-theory.md)) | In progress - Core calculation library and the shared Design library are in; calculator UI is next |
+| [Spoke Tension](./docs/spoke-tension.md) | Bicycle wheel spoke-tension calculator. Simple mode (the default) balances each side of a wheel and gives plain-English, per-spoke instructions; Advanced options add per-side target tensions, hub/rim geometry, turn estimates and detailed stats (see [`docs/wheel-theory.md`](./docs/wheel-theory.md)) | Working - calculator UI in place, offline-capable PWA |
 
 ## Brand
 

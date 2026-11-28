@@ -7,6 +7,34 @@ whose unitless deflection number maps to kgf non-linearly and differently per
 spoke gauge. This doc covers the second case - the conversion table - and how
 to replace it with your own meter's calibration chart.
 
+## Simple and Advanced modes
+
+New builds start in **Simple mode**, for someone who just wants to balance a
+wheel. It asks four things - which wheel, how many spokes, what the meter
+shows, and (for a chart-style meter) the spoke type - then takes one reading
+per spoke and answers in plain English: a one-line summary per side, and a
+numbered list of which spokes to tighten or loosen, aiming at a number on
+*your* meter where the conversion table covers it.
+
+Simple mode balances each side around **its own average**. It deliberately
+doesn't check target tension windows, so it can tell you a wheel is even but
+not whether it's tight enough overall - the app says so. Turning on
+**Advanced options** brings back everything else: target windows and
+presets, the variance setting, hub/rim/lacing geometry, turn estimates, the
+chart, and the detailed stats, with the trade terms shown in brackets next to
+the plain ones. The mode is saved with each build. A build saved or exported
+before modes existed opens in Advanced, so it keeps the checks it had.
+
+Settings entered in Advanced keep applying when you switch back to Simple -
+a rim tension limit still raises its warning, for example - and Simple mode
+lists which ones are in use, so a hidden panel never quietly changes the
+answer.
+
+When there's no turn estimate (no hub and rim measurements), each step says
+to turn at most a quarter turn before re-measuring
+(`SpokeBuild.SuggestedTurnStep`, following
+[Park Tool's truing guide](https://www.parktool.com/en-us/blog/repair-help/wheel-and-rim-truing)).
+
 ## Why a table, not a formula
 
 A deflection meter measures how far a spoke bows under a fixed sideways

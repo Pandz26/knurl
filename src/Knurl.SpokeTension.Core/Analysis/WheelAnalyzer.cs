@@ -96,7 +96,8 @@ public static class WheelAnalyzer
             }
         }
 
-        bool outsideTarget = values.Count > 0 && (mean < build.TargetWindow.MinKgf || mean > build.TargetWindow.MaxKgf);
+        var targetWindow = TargetWindowResolver.Resolve(build, side);
+        bool outsideTarget = values.Count > 0 && targetWindow is not null && !targetWindow.Window.Contains(mean);
 
         return new SideAnalysis(
             side,
@@ -107,6 +108,7 @@ public static class WheelAnalyzer
             lowerLimit,
             upperReading,
             lowerReading,
+            targetWindow,
             outsideTarget,
             spokes);
     }

@@ -146,7 +146,7 @@ public class WheelAnalyzerTests
     public void AdvisoryFlag_ReflectsTargetWindow(double meanValue, bool expectedOutside)
     {
         var build = DirectKgfBuild(1, [meanValue]);
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
 
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 

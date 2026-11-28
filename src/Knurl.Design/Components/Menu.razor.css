@@ -1,0 +1,53 @@
+.knurl-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.knurl-menu__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--knurl-space-2);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-base-size);
+    line-height: var(--knurl-text-base-line);
+    font-weight: 600;
+    padding: var(--knurl-space-2) var(--knurl-space-4);
+    border-radius: var(--knurl-radius-md);
+    background: var(--knurl-color-surface-alt);
+    color: var(--knurl-color-text);
+    border: 1px solid var(--knurl-color-muted);
+    cursor: pointer;
+}
+
+.knurl-menu__trigger:focus-visible {
+    outline: 2px solid var(--knurl-color-accent);
+    outline-offset: 2px;
+}
+
+.knurl-menu__caret {
+    font-size: var(--knurl-text-xs-size);
+    color: var(--knurl-color-muted);
+}
+
+/* Transparent full-viewport layer under the panel: a click anywhere outside closes the menu. */
+.knurl-menu__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+}
+
+.knurl-menu__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 11;
+    margin-top: var(--knurl-space-1);
+    min-width: max-content;
+    display: flex;
+    flex-direction: column;
+    padding: var(--knurl-space-1);
+    background: var(--knurl-color-surface);
+    border: var(--knurl-elevation-2-border);
+    border-radius: var(--knurl-radius-md);
+    box-shadow: var(--knurl-elevation-2-shadow);
+}

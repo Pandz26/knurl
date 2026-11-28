@@ -63,7 +63,7 @@ public class MainLayoutTests : BunitContext
         var cut = Render<MainLayout>(parameters => parameters.Add(p => p.Body, homePage));
 
         Assert.Contains("Spoke Tension", cut.Markup);
-        Assert.Contains("Build name", cut.Markup);
+        Assert.Contains("What does your meter show?", cut.Markup);
     }
 
     [Fact]

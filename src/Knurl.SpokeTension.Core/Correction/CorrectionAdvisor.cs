@@ -23,18 +23,18 @@ public static class CorrectionAdvisor
     /// side's own mean would leave a systematically under- or over-tensioned side exactly where it
     /// started, so: if the mean already sits inside the selected target window, corrections even
     /// the side out around that mean; otherwise they aim at the window's midpoint, pulling the
-    /// whole side toward it.
+    /// whole side toward it. The window is the side's own resolved window
+    /// (<see cref="SideAnalysis.TargetWindow"/>), never the other side's; a side with no window is
+    /// only evened out around its mean.
     /// </summary>
-    public static (double TargetKgf, CorrectionTargetBasis Basis) ResolveTarget(SideAnalysis sideAnalysis, TargetWindow targetWindow)
+    public static (double TargetKgf, CorrectionTargetBasis Basis) ResolveTarget(SideAnalysis sideAnalysis)
     {
         ArgumentNullException.ThrowIfNull(sideAnalysis);
-        ArgumentNullException.ThrowIfNull(targetWindow);
 
-        if (!sideAnalysis.IsMeanOutsideTargetWindow)
+        if (!sideAnalysis.IsMeanOutsideTargetWindow || sideAnalysis.TargetWindow is not { } target)
             return (sideAnalysis.MeanKgf, CorrectionTargetBasis.SideMean);
 
-        double midpoint = (targetWindow.MinKgf + targetWindow.MaxKgf) / 2.0;
-        return (midpoint, CorrectionTargetBasis.TargetWindowMidpoint);
+        return (target.Window.Midpoint(), CorrectionTargetBasis.TargetWindowMidpoint);
     }
 
     public static SpokeCorrection Estimate(
@@ -84,7 +84,7 @@ public static class CorrectionAdvisor
         ArgumentNullException.ThrowIfNull(build);
         ArgumentNullException.ThrowIfNull(sideAnalysis);
 
-        var (targetKgf, basis) = ResolveTarget(sideAnalysis, build.TargetWindow);
+        var (targetKgf, basis) = ResolveTarget(sideAnalysis);
 
         var results = new List<SpokeCorrection>(sideAnalysis.Spokes.Count);
         foreach (var spoke in sideAnalysis.Spokes)

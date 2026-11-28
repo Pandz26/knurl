@@ -1,53 +1,54 @@
 namespace Knurl.SpokeTension.Core.Explanations;
 
-/// <summary>Every stat-panel value's explanation, keyed by a stable string the UI binds to.</summary>
+/// <summary>Every stat-panel value's explanation, keyed by a stable string the UI binds to. Written
+/// for someone who has never built a wheel; the trade term appears where it helps look things up.</summary>
 public static class StatExplanations
 {
     public static IReadOnlyDictionary<string, StatExplanation> All { get; } = new List<StatExplanation>
     {
         new(
             "mean",
-            "The average tension across this side's entered spokes, in kgf. Never compare it directly to the other side's mean - dish means the two sides are supposed to run at different tensions.",
+            "The average tension of this side's spokes, in kgf. Don't compare it with the other side's average: on most wheels the two sides are meant to run at different tensions.",
             "#why-tension-evenness-is-judged-within-a-side-never-across-sides"),
         new(
             "stddev",
-            "How consistent tension is across this side's spokes. Roughly ±10% of the mean is considered a well-built wheel; ±20% is merely acceptable.",
+            "How much this side's spokes differ from one another (the standard deviation). Spokes within about 10% of the average is a well-built wheel; about 20% is acceptable.",
             "#why-tension-evenness-is-judged-within-a-side-never-across-sides"),
         new(
             "limits",
-            "The pass/fail band for this side: mean × (1 ± the selected variance). A tight standard deviation across the whole side matters more than any single spoke's pass/fail badge.",
+            "The range a spoke counts as OK in: this side's average, plus or minus your \"How even?\" setting. How even the whole side is matters more than any one spoke's badge.",
             "#why-tension-evenness-is-judged-within-a-side-never-across-sides"),
         new(
             "spoke-pass-fail",
-            "Whether this spoke's tension falls inside the side's ± variance band around the mean.",
+            "Whether this spoke is within the OK range around its side's average.",
             "#why-tension-evenness-is-judged-within-a-side-never-across-sides"),
         new(
             "left-right-ratio-measured",
-            "One side's mean tension divided by the other's (in the order named above), as a percentage - the practical dish check from your actual readings.",
+            "One side's average tension as a percentage of the other's (in the order named). It's the practical check of dish - how the rim is centred - from your actual readings.",
             "#dish-why-the-two-sides-run-different-tensions"),
         new(
             "left-right-ratio-expected",
-            "The dish ratio your hub's flange offsets predict, from a simplified force-balance model, in the same order named above. Compare it to the measured ratio - a large gap usually means the hub isn't centred between the dropouts.",
+            "What that percentage should be, worked out from your hub's flange measurements with a simplified model. A big gap from the measured figure usually means the rim isn't centred over the hub.",
             "#dish-why-the-two-sides-run-different-tensions"),
         new(
             "target-window",
-            "A suggested kgf range for this side's mean, from a named preset or your own numbers. Never authoritative - your rim manufacturer's own spec always overrides it.",
+            "A suggested tension range for this side's average: typed in, taken from a preset, or worked out from the other side's range using your hub's measurements. Each side is checked against its own range, never the other side's. Your rim maker's own figure always takes priority.",
             "#why-a-wheel-is-a-pre-tensioned-structure"),
         new(
             "spoke-length",
-            "Computed from ERD, flange PCD, offset, spoke count, and cross pattern using the standard spoke-length formula. A starting figure - check it against a manufacturer's calculator before ordering spokes.",
+            "Worked out from the rim's ERD, the hub's flange size and offset, the spoke count, and the lacing pattern, using the standard formula. A starting figure - check it with a manufacturer's calculator before ordering spokes.",
             null),
         new(
             "correction-estimate",
-            "An estimated nipple-turn correction to bring this spoke to its side's resolved target - that side's own mean when the mean is within the target window, otherwise the window's midpoint - from Hooke's law scaled by a real-world efficiency factor. Always an estimate - recheck with your tension meter after turning, and re-measure after a few adjustments rather than working straight down the list, since turning one spoke changes tension on its neighbours.",
+            "A rough estimate of how far to turn this spoke's nipple to reach its side's target, from the spoke's stretch (Hooke's law) scaled down for real-world losses. Always an estimate - re-measure after turning, and after a few adjustments, since turning one spoke changes its neighbours too.",
             "#nipple-rotation-and-the-correction-estimate"),
         new(
             "max-tension-guardrail",
-            "This spoke has reached or passed the rim manufacturer's stated maximum tension. Stop tightening it.",
+            "This spoke is at or over the maximum tension your rim maker states. Don't tighten it any further.",
             "#too-much-tension"),
         new(
             "slack-guardrail",
-            "This spoke has dropped below roughly 20% of its side's mean - effectively slack, and a fatigue risk regardless of how tight the rest of the wheel is.",
+            "This spoke is far looser than the rest of its side (under about 20% of the average). Very loose spokes break early, however tight the rest of the wheel is.",
             "#too-little-tension"),
     }.ToDictionary(e => e.Key);
 }

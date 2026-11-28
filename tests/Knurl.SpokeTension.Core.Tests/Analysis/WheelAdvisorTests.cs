@@ -18,7 +18,9 @@ public class WheelAdvisorTests
     public void NoAdvisories_ForAUniformInRangeBuildWithNoGeometry()
     {
         var build = UniformBuild(16, 100, 100);
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.DerivedTargetWindowSide = null;
+        build.LeftTargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
 
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
         var advisories = WheelAdvisor.GetAdvisories(build, analysis);
@@ -124,7 +126,9 @@ public class WheelAdvisorTests
     public void TargetWindowWarning_FiresOnlyWhenMeanOutsideWindow(double meanKgf, bool expectWarning)
     {
         var build = UniformBuild(16, meanKgf, 100);
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.DerivedTargetWindowSide = null;
+        build.LeftTargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
 
         var advisories = WheelAdvisor.GetAdvisories(build, WheelAnalyzer.Analyze(build, null));
 

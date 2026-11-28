@@ -1,72 +1,45 @@
 @using Knurl.SpokeTension.Core.Domain
-@using Knurl.SpokeTension.Core.Presets
 @using Knurl.SpokeTension.Core.Profiles
 @using Knurl.SpokeTension.Services
 
 <div class="build-controls">
-    <label class="build-controls__field">
-        <span class="build-controls__label">Build name</span>
-        <input class="build-controls__text" type="text" value="@Build.Name" @onchange="OnNameChanged" placeholder="e.g. Rear wheel, DT Swiss 240" />
-    </label>
+    <Select TValue="WheelType" Label="Which wheel?" Options="_wheelTypeOptions" Value="Build.WheelType" ValueChanged="OnWheelTypeChanged" />
 
     <div class="build-controls__spoke-count">
-        <NumericStepper Label="Total spokes (both sides)" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
+        <NumericStepper Label="How many spokes in total?" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
                          Min="SpokeBuild.MinSpokeCount" Max="SpokeBuild.MaxSpokeCount" Step="2" />
-        <span class="build-controls__spoke-count-per-side">@Build.SpokeCountPerSide per side</span>
+        <span class="build-controls__hint">@Build.SpokeCountPerSide on each side</span>
     </div>
 
-    <Select TValue="WheelType" Label="Wheel type" Options="_wheelTypeOptions" Value="Build.WheelType" ValueChanged="OnWheelTypeChanged" />
+    <Select TValue="EntryMode" Label="@(Advanced ? "What does your meter show? (entry mode)" : "What does your meter show?")"
+            Options="_entryModeOptions" Value="Build.EntryMode" ValueChanged="OnEntryModeChanged" />
 
-    <Select TValue="EntryMode" Label="Entry mode" Options="_entryModeOptions" Value="Build.EntryMode" ValueChanged="OnEntryModeChanged" />
+    @if (Build.EntryMode == EntryMode.MeterReading)
+    {
+        <Select TValue="string" Label="@(Advanced ? "Spoke type (meter profile)" : "Spoke type")" Options="_profileOptions"
+                Value="Build.SpokeProfileId" ValueChanged="OnProfileChanged" />
+    }
 
-    <Select TValue="string" Label="Spoke profile" Options="_profileOptions" Value="Build.SpokeProfileId"
-            ValueChanged="OnProfileChanged" Disabled="@(Build.EntryMode != EntryMode.MeterReading)" />
-
-    <Select TValue="VarianceTolerance" Label="Variance tolerance" Options="_varianceOptions" Value="Build.Variance" ValueChanged="OnVarianceChanged" />
-
-    <Select TValue="string" Label="Target window preset" Options="_presetOptions" Value="_selectedPresetId" ValueChanged="OnPresetChanged" />
-
-    <NumericStepper Label="Target min (kgf)" Value="_targetMinKgf" ValueChanged="OnTargetMinChanged" Min="0" Step="5" />
-
-    <NumericStepper Label="Target max (kgf)" Value="_targetMaxKgf" ValueChanged="OnTargetMaxChanged" Min="0" Step="5" />
+    @if (Advanced)
+    {
+        <Select TValue="VarianceTolerance" Label="How even? (variance tolerance)" Options="_varianceOptions" Value="Build.Variance" ValueChanged="OnVarianceChanged" />
+    }
 </div>
 
-@if (_selectedPreset is not null)
-{
-    <p class="build-controls__preset-note">
-        <strong>@_selectedPreset.DisplayName:</strong> @_selectedPreset.Note
-        @if (_selectedPreset.SourceUrl is not null)
-        {
-            <text> - </text>
-            <a href="@_selectedPreset.SourceUrl" target="_blank" rel="noopener noreferrer">source</a>
-        }
-    </p>
-}
-
-@if (WheelSideLabels.SymmetryNote(Build.WheelType) is string symmetryNote)
-{
-    <p class="build-controls__wheel-type-note">@symmetryNote</p>
-}
+<p class="build-controls__note">@WheelSideLabels.SidesNote(Build.WheelType)</p>
 
 @code {
     [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
     [Parameter] public IReadOnlyList<SpokeProfile> Profiles { get; set; } = [];
-    [Parameter] public IReadOnlyList<TensionTargetPreset> Presets { get; set; } = [];
+    [Parameter] public bool Advanced { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
-    private SpokeBuild? _syncedBuild;
-    private double _targetMinKgf;
-    private double _targetMaxKgf;
-    private string _selectedPresetId = "";
-    private TensionTargetPreset? _selectedPreset;
-
     private List<SelectOption<string>> _profileOptions = [];
-    private List<SelectOption<string>> _presetOptions = [];
 
     private readonly List<SelectOption<EntryMode>> _entryModeOptions =
     [
-        new(EntryMode.MeterReading, "Meter reading"),
-        new(EntryMode.DirectKgf, "Direct kgf"),
+        new(EntryMode.MeterReading, "A number I look up on its chart"),
+        new(EntryMode.DirectKgf, "Tension in kgf"),
     ];
 
     private readonly List<SelectOption<WheelType>> _wheelTypeOptions =
@@ -78,32 +51,18 @@
 
     private readonly List<SelectOption<VarianceTolerance>> _varianceOptions =
     [
-        new(VarianceTolerance.Ten, "10%"),
-        new(VarianceTolerance.Fifteen, "15%"),
-        new(VarianceTolerance.Twenty, "20%"),
-        new(VarianceTolerance.TwentyFive, "25%"),
+        new(VarianceTolerance.Ten, "Within ±10%"),
+        new(VarianceTolerance.Fifteen, "Within ±15%"),
+        new(VarianceTolerance.Twenty, "Within ±20%"),
+        new(VarianceTolerance.TwentyFive, "Within ±25%"),
     ];
 
     protected override void OnParametersSet()
     {
         _profileOptions = Profiles.Select(p => new SelectOption<string>(p.Id, p.DisplayName)).ToList();
-        _presetOptions = Presets.Select(p => new SelectOption<string>(p.Id, p.DisplayName)).ToList();
-
-        if (!ReferenceEquals(_syncedBuild, Build))
-        {
-            _syncedBuild = Build;
-            _targetMinKgf = Build.TargetWindow.MinKgf;
-            _targetMaxKgf = Build.TargetWindow.MaxKgf;
-        }
     }
 
     private Task NotifyChanged() => OnChanged.InvokeAsync();
-
-    private Task OnNameChanged(ChangeEventArgs e)
-    {
-        Build.Name = e.Value?.ToString() ?? "";
-        return NotifyChanged();
-    }
 
     private Task OnSpokeCountChanged(double? value)
     {
@@ -136,36 +95,6 @@
     private Task OnVarianceChanged(VarianceTolerance value)
     {
         Build.Variance = value;
-        return NotifyChanged();
-    }
-
-    private Task OnPresetChanged(string? value)
-    {
-        _selectedPresetId = value ?? "";
-        _selectedPreset = Presets.FirstOrDefault(p => p.Id == _selectedPresetId);
-
-        if (_selectedPreset is { MinKgf: double min, MaxKgf: double max })
-        {
-            _targetMinKgf = min;
-            _targetMaxKgf = max;
-            Build.TargetWindow = new TargetWindow(min, max);
-            return NotifyChanged();
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private Task OnTargetMinChanged(double? value)
-    {
-        _targetMinKgf = value ?? 0;
-        Build.TargetWindow = new TargetWindow(_targetMinKgf, _targetMaxKgf);
-        return NotifyChanged();
-    }
-
-    private Task OnTargetMaxChanged(double? value)
-    {
-        _targetMaxKgf = value ?? 0;
-        Build.TargetWindow = new TargetWindow(_targetMinKgf, _targetMaxKgf);
         return NotifyChanged();
     }
 }

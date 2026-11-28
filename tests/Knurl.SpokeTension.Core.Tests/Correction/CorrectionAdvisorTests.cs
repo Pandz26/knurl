@@ -110,10 +110,10 @@ public class CorrectionAdvisorTests
     {
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf };
         build.Right.Readings.AddRange(Enumerable.Repeat<double?>(100.0, 16)); // mean 100, inside [90,120]
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 
-        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right, build.TargetWindow);
+        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right);
 
         Assert.Equal(CorrectionTargetBasis.SideMean, basis);
         Assert.Equal(100.0, targetKgf, precision: 9);
@@ -124,10 +124,10 @@ public class CorrectionAdvisorTests
     {
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf };
         build.Right.Readings.AddRange(Enumerable.Repeat<double?>(60.0, 16)); // mean 60, below [90,120]
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 
-        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right, build.TargetWindow);
+        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right);
 
         Assert.Equal(CorrectionTargetBasis.TargetWindowMidpoint, basis);
         Assert.Equal(105.0, targetKgf, precision: 9); // (90+120)/2
@@ -138,10 +138,10 @@ public class CorrectionAdvisorTests
     {
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf };
         build.Right.Readings.AddRange(Enumerable.Repeat<double?>(200.0, 16)); // mean 200, above [90,120]
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 
-        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right, build.TargetWindow);
+        var (targetKgf, basis) = CorrectionAdvisor.ResolveTarget(analysis.Right);
 
         Assert.Equal(CorrectionTargetBasis.TargetWindowMidpoint, basis);
         Assert.Equal(105.0, targetKgf, precision: 9);
@@ -155,7 +155,7 @@ public class CorrectionAdvisorTests
         // the window midpoint (105) instead - i.e. every spoke gets told to tighten.
         var build = new SpokeBuild { SpokeCount = 16, EntryMode = EntryMode.DirectKgf };
         build.Right.Readings.AddRange(Enumerable.Repeat<double?>(60.0, 16));
-        build.TargetWindow = new TargetWindow(90, 120);
+        build.RightTargetWindow = new TargetWindow(90, 120);
         var analysis = WheelAnalyzer.Analyze(build, profile: null);
 
         var corrections = CorrectionAdvisor.EstimateForSide(build, WheelSide.Right, analysis.Right, spokeLengthMm: 260, thinSectionDiameterMm: 2.0);

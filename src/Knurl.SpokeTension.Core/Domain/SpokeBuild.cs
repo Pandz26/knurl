@@ -16,6 +16,14 @@ public sealed class SpokeBuild
 
     public string Name { get; set; } = "";
 
+    /// <summary>
+    /// Whether target windows are checked (<see cref="BuildMode.Advanced"/>) or each side is only
+    /// balanced around its own average (<see cref="BuildMode.Simple"/>). Defaults to Advanced so a
+    /// build that predates this setting - or any caller that doesn't set it - keeps the full
+    /// checks it always had; the app starts each new build in Simple explicitly.
+    /// </summary>
+    public BuildMode Mode { get; set; } = BuildMode.Advanced;
+
     private int _spokeCount = DefaultSpokeCount;
 
     /// <summary>
@@ -45,7 +53,33 @@ public sealed class SpokeBuild
     /// namespace stays agnostic to it.</summary>
     public WheelType WheelType { get; set; } = WheelType.Rear;
     public VarianceTolerance Variance { get; set; } = VarianceTolerance.Fifteen;
-    public TargetWindow TargetWindow { get; set; } = TargetWindow.DefaultRearDriveSide;
+    /// <summary>Target window entered for the left side. Null means none entered. Ignored while
+    /// <see cref="DerivedTargetWindowSide"/> is Left - see <see cref="Analysis.TargetWindowResolver"/>.</summary>
+    public TargetWindow? LeftTargetWindow { get; set; }
+
+    /// <summary>Target window entered for the right side. Defaults to a common drive-side range,
+    /// matching the default <see cref="WheelType.Rear"/> build, where the UI labels the right side
+    /// as the drive side.</summary>
+    public TargetWindow? RightTargetWindow { get; set; } = TargetWindow.DefaultRearDriveSide;
+
+    /// <summary>
+    /// The side (if any) whose target window is derived from the other side's entered window via
+    /// the hub's predicted dish ratio, instead of being entered. Defaults to Left (the non-drive
+    /// side under the default rear-wheel labelling), because published targets are drive-side
+    /// figures and the non-drive side is meant to sit lower. Null means both sides are entered
+    /// independently.
+    /// </summary>
+    public WheelSide? DerivedTargetWindowSide { get; set; } = WheelSide.Left;
+
+    public TargetWindow? GetEnteredTargetWindow(WheelSide side) =>
+        side == WheelSide.Left ? LeftTargetWindow : RightTargetWindow;
+
+    public void SetEnteredTargetWindow(WheelSide side, TargetWindow? window)
+    {
+        if (side == WheelSide.Left) LeftTargetWindow = window;
+        else RightTargetWindow = window;
+    }
+
     public SpokeSide Left { get; init; } = new();
     public SpokeSide Right { get; init; } = new();
 
@@ -81,4 +115,9 @@ public sealed class SpokeBuild
     /// <summary>Real-world fraction of the ideal-elastic nipple-turn model that actually converts
     /// to tension change. Default 0.65 - a tuned convention, not a derived constant.</summary>
     public double CorrectionEfficiency { get; set; } = 0.65;
+
+    /// <summary>The most a builder is told to turn any one nipple before re-measuring, in turns,
+    /// when no turn estimate is available. Default ¼ turn, following Park Tool's truing guidance
+    /// (a quarter turn at a time) - a working practice, not a physical limit.</summary>
+    public double SuggestedTurnStep { get; set; } = 0.25;
 }

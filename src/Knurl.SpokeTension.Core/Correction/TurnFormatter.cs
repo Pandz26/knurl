@@ -20,16 +20,23 @@ public static class TurnFormatter
         var direction = rounded > 0 ? CorrectionDirection.Tighten : CorrectionDirection.Loosen;
         string verb = direction == CorrectionDirection.Tighten ? "tighten" : "loosen";
 
-        double magnitude = Math.Abs(rounded);
+        return (rounded, direction, $"{verb} {FormatAmount(rounded)} (estimate)");
+    }
+
+    /// <summary>Renders an unsigned turn amount, rounded to the nearest eighth, as a wrench reads it:
+    /// "¼ turn", "1½ turns". Zero renders as "0 turns".</summary>
+    public static string FormatAmount(double turns)
+    {
+        double magnitude = Math.Abs(RoundToNearestEighth(turns));
         int whole = (int)magnitude;
         int eighths = (int)Math.Round((magnitude - whole) * 8.0, MidpointRounding.AwayFromZero);
         if (eighths == 8) { whole += 1; eighths = 0; }
 
-        string fractionPart = whole == 0
-            ? EighthGlyphs[eighths]
+        string number = whole == 0
+            ? (eighths == 0 ? "0" : EighthGlyphs[eighths])
             : eighths == 0 ? whole.ToString() : $"{whole}{EighthGlyphs[eighths]}";
 
-        string turnWord = magnitude > 1 ? "turns" : "turn";
-        return (rounded, direction, $"{verb} {fractionPart} {turnWord} (estimate)");
+        string turnWord = magnitude > 0 && magnitude <= 1 ? "turn" : "turns";
+        return $"{number} {turnWord}";
     }
 }

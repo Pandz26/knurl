@@ -149,6 +149,20 @@ wheel, or the rotor side on a disc hub) always needs to run at
 **noticeably higher tension** than the other side to hold the wheel
 centred - that's not a flaw to correct, it's what dish requires.
 
+This is also why Spoke Tension gives each side its **own target window**.
+Published tension ranges (a rim manufacturer's figure, or the shipped
+presets) describe the high-tension side - Mavic's, for instance, is stated
+"on the free wheel side". Judging the low-tension side against that same
+range would flag a correctly dished wheel as under-tensioned and suggest
+tightening it to drive-side tension, which would pull the rim off-centre.
+So a preset lands on the drive (or rotor) side only, and the other side's
+window is, by default, *derived* from it by the ratio above - the drive-side
+window multiplied by `offset_drive / offset_non-drive`. Without hub flange
+offsets there's nothing to derive from, so that side simply has no window
+(its corrections only even it out around its own mean) until you either
+enter the offsets or type a window for it directly. On a symmetric front
+rim-brake hub the ratio is 1, so a preset applies to both sides.
+
 ## Why tension evenness is judged within a side, never across sides
 
 Because of dish, the two sides are *supposed* to sit at different absolute
@@ -222,6 +236,13 @@ so treat every correction estimate as a starting point to check with your
 tension meter after turning, not a number to trust blindly. The estimate is
 always rounded to the nearest eighth-turn, because that's what you can
 actually feel and count at the spoke wrench.
+
+Which way is "tighten" trips up almost everyone the first time. Viewed from
+outside the rim (the tyre side, looking at the nipple head), turning the
+nipple clockwise tightens it. On a truing stand you're usually working from
+the hub side, where the nipple is effectively upside down, so the same
+tightening turn looks anticlockwise
+([Park Tool, *Wheel Truing*](https://www.parktool.com/en-us/blog/repair-help/wheel-and-rim-truing)).
 
 ## What this tool does not do
 

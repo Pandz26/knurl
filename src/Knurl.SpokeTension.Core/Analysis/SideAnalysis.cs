@@ -18,5 +18,6 @@ public sealed record SideAnalysis(
     double LowerLimitKgf,
     ConversionResult? UpperLimitReading,
     ConversionResult? LowerLimitReading,
+    ResolvedTargetWindow? TargetWindow,
     bool IsMeanOutsideTargetWindow,
     IReadOnlyList<SpokeResult> Spokes);

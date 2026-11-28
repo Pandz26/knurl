@@ -48,8 +48,8 @@
     private double? _rimErdMm;
     private double? _rimMaxTensionKgf;
 
-    private string LeftLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Left);
-    private string RightLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Right);
+    private string LeftLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Left, withTechnical: true);
+    private string RightLabel => WheelSideLabels.For(Build.WheelType, WheelSide.Right, withTechnical: true);
 
     private readonly List<SelectOption<LacingPattern>> _lacingOptions =
     [

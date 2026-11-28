@@ -1,6 +1,7 @@
 @page "/"
 @using System.IO
 @using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Balance
 @using Knurl.SpokeTension.Core.Correction
 @using Knurl.SpokeTension.Core.Domain
 @using Knurl.SpokeTension.Core.Explanations
@@ -15,7 +16,67 @@
 
 <PageTitle>Knurl - Spoke Tension</PageTitle>
 
-<h1>Spoke Tension</h1>
+<div class="calculator__heading">
+    <h1 class="calculator__h1">Spoke Tension</h1>
+
+    <div class="calculator__toolbar">
+        <Menu Label="Build">
+            <MenuItem OnClick="RequestNewBuild">New build</MenuItem>
+            <MenuItem OnClick="OpenSavePanel">Save…</MenuItem>
+            <MenuItem OnClick="ExportBuild">Export to file</MenuItem>
+            <MenuItem OnClick="PickImportFile">Import from file…</MenuItem>
+            @if (_savedBuildNames.Count > 0)
+            {
+                <MenuLabel>Saved builds</MenuLabel>
+                @foreach (var savedName in _savedBuildNames)
+                {
+                    var name = savedName;
+                    <MenuItem OnClick="() => RequestLoadBuild(name)">Open "@name"</MenuItem>
+                    <MenuItem Danger="true" OnClick="() => RequestDeleteBuild(name)">Delete "@name"…</MenuItem>
+                }
+            }
+        </Menu>
+
+        <span class="calculator__build-name">@(string.IsNullOrWhiteSpace(_build.Name) ? "Unsaved build" : _build.Name)</span>
+
+        <Switch Label="Advanced options" Checked="IsAdvanced" CheckedChanged="SetAdvanced" />
+    </div>
+</div>
+
+<InputFile @ref="_fileInput" OnChange="ImportBuild" accept="application/json,.json" hidden />
+
+@if (_pending is { } pending)
+{
+    <div class="calculator__confirm" role="alertdialog" aria-label="Please confirm">
+        <p class="calculator__confirm-text">@pending.Message</p>
+        <div class="calculator__confirm-actions">
+            <Button Variant="@(pending.Danger ? ButtonVariant.Danger : ButtonVariant.Primary)" OnClick="ConfirmPending">@pending.ConfirmLabel</Button>
+            <Button Variant="ButtonVariant.Ghost" OnClick="CancelPending">Cancel</Button>
+        </div>
+    </div>
+}
+
+@if (_savePanelOpen)
+{
+    <form class="calculator__save" @onsubmit="SubmitSave">
+        <label class="calculator__field">
+            <span class="calculator__label">Name this build</span>
+            <input class="calculator__text" type="text" @bind="_saveName" @bind:event="oninput" placeholder="e.g. Rear wheel, DT Swiss 240" />
+        </label>
+        <Button Type="submit">Save</Button>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => _savePanelOpen = false">Cancel</Button>
+    </form>
+}
+
+@if (_statusMessage is not null)
+{
+    <p class="calculator__status" role="status">@_statusMessage</p>
+}
+
+@if (_storageProblem is not null)
+{
+    <div class="calculator__banner" role="alert">@_storageProblem</div>
+}
 
 @if (_build.EntryMode == EntryMode.MeterReading && _selectedProfile is { Unverified: true } profile)
 {
@@ -26,61 +87,49 @@
 }
 
 <section class="calculator__section">
-    <h2>Build</h2>
-    <BuildControls Build="_build" Profiles="_profiles" Presets="_presets" OnChanged="Recalculate" />
-    <GeometryControls Build="_build" OnChanged="Recalculate" />
-
-    <div class="calculator__persistence">
-        <Button Variant="ButtonVariant.Secondary" OnClick="SaveBuild">Save</Button>
-
-        @if (_savedBuildOptions.Count > 0)
-        {
-            <Select TValue="string" Label="Load saved build" Options="_savedBuildOptions"
-                    Value="_selectedSavedBuildName" ValueChanged="LoadBuild" />
-        }
-
-        <Button Variant="ButtonVariant.Ghost" OnClick="ExportBuild">Export JSON</Button>
-
-        <label class="calculator__import">
-            <span class="calculator__import-label">Import JSON</span>
-            <InputFile OnChange="ImportBuild" accept="application/json" />
-        </label>
-    </div>
-
-    @if (_statusMessage is not null)
+    <h2>Your wheel</h2>
+    <BuildControls Build="_build" Profiles="_profiles" Advanced="IsAdvanced" OnChanged="OnBuildChanged" />
+    @if (IsAdvanced)
     {
-        <p class="calculator__status">@_statusMessage</p>
+        <TargetWindowControls Build="_build" Presets="_presets" OnChanged="OnBuildChanged" />
+        <GeometryControls Build="_build" OnChanged="OnBuildChanged" />
+    }
+    else if (HiddenSettingsNote is string hiddenNote)
+    {
+        <p class="calculator__note">@hiddenNote</p>
     }
 </section>
 
 <section class="calculator__section">
-    <div class="calculator__table-actions">
-        <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy @LeftLabel to @RightLabel</Button>
-    </div>
+    <h2>Readings</h2>
     @if (ReadingRangeText is not null)
     {
         <p class="calculator__reading-range">@ReadingRangeText</p>
     }
-    @if (AnyCorrectionAvailable)
+    @if (IsAdvanced)
     {
-        <p class="calculator__note">
-            Turning one spoke changes tension on its neighbours - re-measure after a few adjustments
-            rather than working straight down the list.
-        </p>
-    }
-    @if (!AnyCorrectionAvailable && CorrectionBlockedReason is not null)
-    {
-        <p class="calculator__note">@CorrectionBlockedReason</p>
+        <div class="calculator__table-actions">
+            <Button Variant="ButtonVariant.Ghost" OnClick="CopyLeftToRight">Copy @LeftLabel readings to @RightLabel</Button>
+        </div>
     }
     <div class="calculator__tables">
         <SpokeInputTable Label="@LeftLabel" SpokeSide="_build.Left" SpokeCount="_build.SpokeCountPerSide"
-                          EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Corrections="LeftCorrections" OnChanged="Recalculate" />
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Left" Balance="_plan?.Left" OnChanged="OnBuildChanged" />
         <SpokeInputTable Label="@RightLabel" SpokeSide="_build.Right" SpokeCount="_build.SpokeCountPerSide"
-                          EntryMode="_build.EntryMode" Analysis="_analysis?.Right" Corrections="RightCorrections" OnChanged="Recalculate" />
+                          EntryMode="_build.EntryMode" Analysis="_analysis?.Right" Balance="_plan?.Right" OnChanged="OnBuildChanged" />
     </div>
 </section>
 
-@if (_analysis is not null)
+<section class="calculator__section">
+    <h2>What to do</h2>
+    <BalanceReport Build="_build" Plan="_plan" Advisories="_advisories" />
+    @if (IsAdvanced && CorrectionBlockedReason is string blocked)
+    {
+        <p class="calculator__note calculator__note--spaced">@blocked</p>
+    }
+</section>
+
+@if (IsAdvanced && _analysis is not null)
 {
     <section class="calculator__section">
         <h2>Chart</h2>
@@ -89,71 +138,73 @@
                          Unit="kgf" Title="Spoke tension by position" />
         </div>
     </section>
+
+    <section class="calculator__section">
+        <h2>Details</h2>
+
+        @if (_analysis.LeftToRightRatioPercent is double || ExpectedDishRatioPercent is double)
+        {
+            <StatPanel>
+                @if (_analysis.LeftToRightRatioPercent is double measuredRatio)
+                {
+                    <StatRow Label="@($"Side-to-side balance, measured ({LeftLabel} ÷ {RightLabel}, dish ratio)")" Unit="%">
+                        <Value>@measuredRatio.ToString("F1")</Value>
+                        <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
+                    </StatRow>
+                }
+                @if (ExpectedDishRatioPercent is double expectedRatio)
+                {
+                    <StatRow Label="@($"Side-to-side balance, expected from hub ({LeftLabel} ÷ {RightLabel})")" Unit="%">
+                        <Value>@expectedRatio.ToString("F1")</Value>
+                        <InfoContent>@Explain("left-right-ratio-expected")</InfoContent>
+                    </StatRow>
+                }
+            </StatPanel>
+        }
+
+        <div class="calculator__stats-panels">
+            <SideStatsPanel Label="@LeftLabel" Analysis="_analysis.Left" SpokeLengthMm="_leftSpokeLengthMm" />
+            <SideStatsPanel Label="@RightLabel" Analysis="_analysis.Right" SpokeLengthMm="_rightSpokeLengthMm" />
+        </div>
+    </section>
 }
 
-<section class="calculator__section">
-    <h2>Stats</h2>
-
-    @if (_analysis?.LeftToRightRatioPercent is double || ExpectedDishRatioPercent is double)
-    {
-        <StatPanel>
-            @if (_analysis?.LeftToRightRatioPercent is double measuredRatio)
-            {
-                <StatRow Label="@($"{LeftLabel} / {RightLabel} ratio (measured)")" Unit="%">
-                    <Value>@measuredRatio.ToString("F1")</Value>
-                    <InfoContent>@Explain("left-right-ratio-measured")</InfoContent>
-                </StatRow>
-            }
-            @if (ExpectedDishRatioPercent is double expectedRatio)
-            {
-                <StatRow Label="@($"{LeftLabel} / {RightLabel} ratio (expected)")" Unit="%">
-                    <Value>@expectedRatio.ToString("F1")</Value>
-                    <InfoContent>@Explain("left-right-ratio-expected")</InfoContent>
-                </StatRow>
-            }
-        </StatPanel>
-    }
-
-    @if (BuildWideAdvisories.Count > 0)
-    {
-        <ul class="calculator__advisories">
-            @foreach (var advisory in BuildWideAdvisories)
-            {
-                <li class="calculator__advisory">
-                    <Badge Variant="BadgeVariantFor(advisory.Severity)">@advisory.Severity</Badge>
-                    <span>@advisory.Message</span>
-                </li>
-            }
-        </ul>
-    }
-
-    <div class="calculator__stats-panels">
-        <SideStatsPanel Label="@LeftLabel" Analysis="_analysis?.Left" Advisories="LeftAdvisories" SpokeLengthMm="LeftSpokeLengthMm" />
-        <SideStatsPanel Label="@RightLabel" Analysis="_analysis?.Right" Advisories="RightAdvisories" SpokeLengthMm="RightSpokeLengthMm" />
-    </div>
-</section>
-
 @code {
-    private SpokeBuild _build = new() { Name = "New build" };
+    private SpokeBuild _build = new() { Mode = BuildMode.Simple };
     private IReadOnlyList<SpokeProfile> _profiles = [];
     private IReadOnlyList<TensionTargetPreset> _presets = [];
     private SpokeProfile? _selectedProfile;
     private WheelAnalysis? _analysis;
     private IReadOnlyList<Advisory> _advisories = [];
+    private IReadOnlyList<SpokeCorrection>? _leftCorrections;
+    private IReadOnlyList<SpokeCorrection>? _rightCorrections;
+    private double? _leftSpokeLengthMm;
+    private double? _rightSpokeLengthMm;
+    private BalancePlan? _plan;
 
-    private List<SelectOption<string>> _savedBuildOptions = [];
-    private string _selectedSavedBuildName = "";
+    private IReadOnlyList<string> _savedBuildNames = [];
     private string? _statusMessage;
+    private string? _storageProblem;
 
-    private string LeftLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Left);
-    private string RightLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Right);
+    /// <summary>The name this build was last saved or opened under - re-saving under it again is an
+    /// ordinary save, not an overwrite that needs confirming.</summary>
+    private string? _savedAsName;
 
-    private IReadOnlyList<Advisory> LeftAdvisories => _advisories.Where(a => a.Side == WheelSide.Left).ToList();
-    private IReadOnlyList<Advisory> RightAdvisories => _advisories.Where(a => a.Side == WheelSide.Right).ToList();
-    private IReadOnlyList<Advisory> BuildWideAdvisories => _advisories.Where(a => a.Side is null).ToList();
+    /// <summary>True once the user has changed anything since the build was created, saved, opened
+    /// or imported - so replacing it asks first.</summary>
+    private bool _dirty;
 
-    private double? LeftSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Left);
-    private double? RightSpokeLengthMm => SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Right);
+    private bool _savePanelOpen;
+    private string _saveName = "";
+    private PendingConfirm? _pending;
+    private InputFile? _fileInput;
+
+    private sealed record PendingConfirm(string Message, string ConfirmLabel, bool Danger, Func<Task> Action);
+
+    private bool IsAdvanced => _build.Mode == BuildMode.Advanced;
+
+    private string LeftLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Left, withTechnical: IsAdvanced);
+    private string RightLabel => WheelSideLabels.For(_build.WheelType, WheelSide.Right, withTechnical: IsAdvanced);
 
     /// <summary>The selected profile's valid reading range, shown near the tables so it's obvious
     /// before entry which readings will convert rather than come back flagged out of range.</summary>
@@ -166,7 +217,23 @@
             double min = profile.CalibrationPoints[0].Reading;
             double max = profile.CalibrationPoints[^1].Reading;
             string gauge = profile.ThinSectionDiameterMm is double d ? $"{d:0.0}mm" : profile.DisplayName;
-            return $"{gauge}: readings {min:0.#}-{max:0.#}";
+            return $"For {gauge} spokes, your meter's chart covers readings from {min:0.#} to {max:0.#}.";
+        }
+    }
+
+    /// <summary>In Simple mode, says which settings entered under Advanced still apply - a hidden
+    /// panel must never quietly change results without saying so.</summary>
+    private string? HiddenSettingsNote
+    {
+        get
+        {
+            List<string> inUse = [];
+            if (_build.Rim?.MaxSpokeTensionKgf is double max) inUse.Add($"your rim's tension limit of {max:F0} kgf");
+            if ((_leftCorrections?.Any(c => c.IsAvailable) ?? false) || (_rightCorrections?.Any(c => c.IsAvailable) ?? false))
+                inUse.Add("turn estimates from your hub and rim measurements");
+            if (_build.Hub is not null) inUse.Add("a dish check from your hub measurements");
+
+            return inUse.Count == 0 ? null : $"Still in use from Advanced options: {string.Join("; ", inUse)}.";
         }
     }
 
@@ -176,37 +243,25 @@
         ? DishCalculator.ExpectedLeftToRightRatioPercent(hub)
         : null;
 
-    private IReadOnlyList<SpokeCorrection>? LeftCorrections => _analysis is null
-        ? null
-        : CorrectionAdvisor.EstimateForSide(_build, WheelSide.Left, _analysis.Left, LeftSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
-
-    private IReadOnlyList<SpokeCorrection>? RightCorrections => _analysis is null
-        ? null
-        : CorrectionAdvisor.EstimateForSide(_build, WheelSide.Right, _analysis.Right, RightSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
-
-    private bool AnyCorrectionAvailable =>
-        (LeftCorrections?.Any(c => c.IsAvailable) ?? false) || (RightCorrections?.Any(c => c.IsAvailable) ?? false);
-
-    private bool AnyReadingEntered => (_analysis?.Left.SampleCount ?? 0) > 0 || (_analysis?.Right.SampleCount ?? 0) > 0;
-
-    /// <summary>Names the specific fields blocking every correction estimate, once there's at least
-    /// one reading a correction could apply to - the per-row badge says "no geometry" or "no
-    /// profile" in a few characters, this says exactly what to go fill in.</summary>
+    /// <summary>Names the fields blocking every turn estimate, once there's a reading one could apply
+    /// to. Advanced only - Simple mode falls back to a small fixed step without asking for more.</summary>
     private string? CorrectionBlockedReason
     {
         get
         {
-            if (!AnyReadingEntered) return null;
+            bool anyReading = (_analysis?.Left.SampleCount ?? 0) > 0 || (_analysis?.Right.SampleCount ?? 0) > 0;
+            bool anyAvailable = (_leftCorrections?.Any(c => c.IsAvailable) ?? false) || (_rightCorrections?.Any(c => c.IsAvailable) ?? false);
+            if (!anyReading || anyAvailable) return null;
 
             List<string> missing = [];
             if (_build.Hub is null) missing.Add("hub flange offsets and PCD");
             if (_build.Rim is null) missing.Add("rim ERD");
             if (_build.Hub is not null && _build.Rim is not null && _selectedProfile?.ThinSectionDiameterMm is null)
-                missing.Add("a spoke profile with a known thin-section diameter");
+                missing.Add("a spoke type with a known thickness");
 
             return missing.Count == 0
                 ? null
-                : $"Correction estimates need {string.Join(" and ", missing)} - fill in \"Hub, rim & lacing\" above, or pick a profile with a known gauge, to see which nipple to turn.";
+                : $"Turn estimates (how far to turn each nipple) need {string.Join(" and ", missing)} - fill in \"Hub, rim & lacing\" above.";
         }
     }
 
@@ -246,12 +301,20 @@
         _profiles = await Catalog.LoadSpokeProfilesAsync();
         _presets = await Catalog.LoadTensionTargetPresetsAsync();
 
-        if (_profiles.Count > 0)
-        {
-            _build.SpokeProfileId = _profiles[0].Id;
-        }
-
+        _build = NewBuild();
         await RefreshSavedBuildsAsync();
+        Recalculate();
+    }
+
+    private SpokeBuild NewBuild() => new()
+    {
+        Mode = BuildMode.Simple,
+        SpokeProfileId = _profiles.Count > 0 ? _profiles[0].Id : "",
+    };
+
+    private void OnBuildChanged()
+    {
+        _dirty = true;
         Recalculate();
     }
 
@@ -261,39 +324,120 @@
         var profileForAnalysis = _build.EntryMode == EntryMode.MeterReading ? _selectedProfile : null;
         _analysis = WheelAnalyzer.Analyze(_build, profileForAnalysis);
         _advisories = WheelAdvisor.GetAdvisories(_build, _analysis);
+
+        _leftSpokeLengthMm = SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Left);
+        _rightSpokeLengthMm = SpokeLengthCalculator.ComputeForSide(_build, WheelSide.Right);
+        _leftCorrections = CorrectionAdvisor.EstimateForSide(_build, WheelSide.Left, _analysis.Left, _leftSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
+        _rightCorrections = CorrectionAdvisor.EstimateForSide(_build, WheelSide.Right, _analysis.Right, _rightSpokeLengthMm, _selectedProfile?.ThinSectionDiameterMm);
+
+        _plan = BalancePlanner.Plan(_build, _analysis, profileForAnalysis, _leftCorrections, _rightCorrections);
+    }
+
+    private void SetAdvanced(bool advanced)
+    {
+        _build.Mode = advanced ? BuildMode.Advanced : BuildMode.Simple;
+        OnBuildChanged();
     }
 
     private void CopyLeftToRight()
     {
         _build.Right.Readings.Clear();
         _build.Right.Readings.AddRange(_build.Left.Readings);
-        Recalculate();
+        OnBuildChanged();
     }
 
-    private async Task SaveBuild()
+    // ---- confirmations ----
+
+    private void Ask(string message, string confirmLabel, bool danger, Func<Task> action)
     {
-        if (string.IsNullOrWhiteSpace(_build.Name))
+        _savePanelOpen = false;
+        _pending = new PendingConfirm(message, confirmLabel, danger, action);
+    }
+
+    /// <summary>Runs <paramref name="action"/> straight away if nothing would be lost, otherwise asks first.</summary>
+    private Task ReplaceCurrentBuild(string message, string confirmLabel, Func<Task> action)
+    {
+        if (!_dirty) return action();
+        Ask(message, confirmLabel, danger: true, action);
+        return Task.CompletedTask;
+    }
+
+    private async Task ConfirmPending()
+    {
+        if (_pending is not { } pending) return;
+        _pending = null;
+        await pending.Action();
+    }
+
+    private void CancelPending() => _pending = null;
+
+    // ---- build menu ----
+
+    private Task RequestNewBuild() => ReplaceCurrentBuild(
+        "Start a new build? Changes you haven't saved will be lost.",
+        "Start new build",
+        () =>
+        {
+            _build = NewBuild();
+            _savedAsName = null;
+            _dirty = false;
+            Recalculate();
+            _statusMessage = "Started a new build.";
+            return Task.CompletedTask;
+        });
+
+    private void OpenSavePanel()
+    {
+        _pending = null;
+        _saveName = _build.Name;
+        _savePanelOpen = true;
+    }
+
+    private async Task SubmitSave()
+    {
+        string name = _saveName.Trim();
+        if (name.Length == 0)
         {
             _statusMessage = "Give the build a name before saving.";
             return;
         }
 
+        bool replacesAnother = _savedBuildNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+            && !string.Equals(name, _savedAsName, StringComparison.OrdinalIgnoreCase);
+
+        if (replacesAnother)
+        {
+            Ask($"There's already a saved build called \"{name}\". Replace it with this one?", "Replace it", danger: true, () => SaveAs(name));
+            return;
+        }
+
+        await SaveAs(name);
+    }
+
+    private async Task SaveAs(string name)
+    {
+        _build.Name = name;
         await Storage.SaveAsync(_build);
         await RefreshSavedBuildsAsync();
-        _selectedSavedBuildName = _build.Name;
-        _statusMessage = $"Saved \"{_build.Name}\".";
+        _savedAsName = name;
+        _dirty = false;
+        _savePanelOpen = false;
+        _statusMessage = $"Saved \"{name}\".";
     }
 
     private async Task RefreshSavedBuildsAsync()
     {
-        var names = await Storage.ListBuildNamesAsync();
-        _savedBuildOptions = names.Select(n => new SelectOption<string>(n, n)).ToList();
+        _savedBuildNames = await Storage.ListBuildNamesAsync();
+        _storageProblem = Storage.LastLoadProblem;
     }
 
-    private async Task LoadBuild(string? name)
-    {
-        if (string.IsNullOrEmpty(name)) return;
+    private Task RequestLoadBuild(string name) => ReplaceCurrentBuild(
+        $"Open \"{name}\"? Changes to the current build that you haven't saved will be lost.",
+        "Open it",
+        () => LoadBuild(name));
 
+    private async Task LoadBuild(string name)
+    {
         var loaded = await Storage.LoadAsync(name);
         if (loaded is null)
         {
@@ -302,10 +446,23 @@
         }
 
         _build = loaded;
-        _selectedSavedBuildName = name;
+        _savedAsName = name;
+        _dirty = false;
         Recalculate();
-        _statusMessage = $"Loaded \"{name}\".";
+        _statusMessage = $"Opened \"{name}\".";
     }
+
+    private void RequestDeleteBuild(string name) => Ask(
+        $"Delete the saved build \"{name}\"? This can't be undone.",
+        "Delete it",
+        danger: true,
+        async () =>
+        {
+            await Storage.DeleteAsync(name);
+            await RefreshSavedBuildsAsync();
+            if (string.Equals(name, _savedAsName, StringComparison.OrdinalIgnoreCase)) _savedAsName = null;
+            _statusMessage = $"Deleted \"{name}\".";
+        });
 
     private async Task ExportBuild()
     {
@@ -315,38 +472,57 @@
         await module.InvokeVoidAsync("downloadText", filename, json, "application/json");
     }
 
+    private async Task PickImportFile()
+    {
+        if (_fileInput?.Element is not ElementReference element) return;
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Knurl.Design/js/dom.js");
+        await module.InvokeVoidAsync("clickElement", element);
+    }
+
     private async Task ImportBuild(InputFileChangeEventArgs e)
     {
-        using var stream = e.File.OpenReadStream(maxAllowedSize: 1_000_000);
-        using var reader = new StreamReader(stream);
-        string json = await reader.ReadToEndAsync();
+        string json;
+        try
+        {
+            using var stream = e.File.OpenReadStream(maxAllowedSize: 1_000_000);
+            using var reader = new StreamReader(stream);
+            json = await reader.ReadToEndAsync();
+        }
+        catch (IOException)
+        {
+            _statusMessage = "That file couldn't be read (it may be too large).";
+            return;
+        }
 
         var imported = BuildStorageService.ImportJson(json);
         if (imported is null)
         {
-            _statusMessage = "That file doesn't look like a valid build export.";
+            _statusMessage = "That file isn't a build this app can open, or some of its settings aren't valid.";
             return;
         }
 
-        _build = imported;
-        Recalculate();
-        _statusMessage = $"Imported \"{imported.Name}\".";
+        string label = string.IsNullOrWhiteSpace(imported.Name) ? e.File.Name : imported.Name;
+        await ReplaceCurrentBuild(
+            $"Replace the current build with \"{label}\" from the file? Changes you haven't saved will be lost.",
+            "Replace it",
+            () =>
+            {
+                _build = imported;
+                _savedAsName = null;
+                _dirty = false;
+                Recalculate();
+                _statusMessage = $"Imported \"{label}\". Save it to keep it in this browser.";
+                return Task.CompletedTask;
+            });
     }
 
     private static string Explain(string key) =>
         StatExplanations.All.TryGetValue(key, out var explanation) ? explanation.Summary : "";
 
-    private static BadgeVariant BadgeVariantFor(AdvisorySeverity severity) => severity switch
-    {
-        AdvisorySeverity.Danger => BadgeVariant.Fail,
-        AdvisorySeverity.Warning => BadgeVariant.Warn,
-        _ => BadgeVariant.Info,
-    };
-
     private static string Sanitize(string name)
     {
         char[] invalid = Path.GetInvalidFileNameChars();
         string cleaned = new(name.Select(c => invalid.Contains(c) ? '-' : c).ToArray());
-        return string.IsNullOrWhiteSpace(cleaned) ? "build" : cleaned;
+        return string.IsNullOrWhiteSpace(cleaned) ? "spoke-tension-build" : cleaned;
     }
 }

@@ -1,0 +1,59 @@
+.knurl-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--knurl-space-2);
+    cursor: pointer;
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-base-size);
+    line-height: var(--knurl-text-base-line);
+    color: var(--knurl-color-text);
+}
+
+/* Visually hidden but still focusable and announced - the track below is its visible face. */
+.knurl-switch__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.knurl-switch__track {
+    position: relative;
+    flex: none;
+    width: var(--knurl-space-6);
+    height: calc(var(--knurl-space-4) + var(--knurl-space-1));
+    border-radius: var(--knurl-space-4);
+    background: var(--knurl-color-surface-alt);
+    border: var(--knurl-elevation-2-border);
+}
+
+.knurl-switch__thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--knurl-space-1);
+    width: var(--knurl-space-3);
+    height: var(--knurl-space-3);
+    border-radius: 50%;
+    background: var(--knurl-color-muted);
+    transform: translateY(-50%);
+}
+
+.knurl-switch__input:checked + .knurl-switch__track {
+    background: var(--knurl-color-primary);
+}
+
+.knurl-switch__input:checked + .knurl-switch__track .knurl-switch__thumb {
+    left: calc(100% - var(--knurl-space-3) - var(--knurl-space-1));
+    background: var(--knurl-color-surface);
+}
+
+.knurl-switch__input:focus-visible + .knurl-switch__track {
+    outline: 2px solid var(--knurl-color-accent);
+    outline-offset: 2px;
+}
+
+.knurl-switch__input:disabled + .knurl-switch__track {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

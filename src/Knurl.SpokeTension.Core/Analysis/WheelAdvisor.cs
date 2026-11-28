@@ -31,6 +31,9 @@ public static class WheelAdvisor
         AddTargetWindowWarning(advisories, WheelSide.Left, analysis.Left);
         AddTargetWindowWarning(advisories, WheelSide.Right, analysis.Right);
 
+        AddMissingTargetWindowInfo(advisories, build, WheelSide.Left, analysis.Left);
+        AddMissingTargetWindowInfo(advisories, build, WheelSide.Right, analysis.Right);
+
         AddStdDevInfo(advisories, build, WheelSide.Left, analysis.Left);
         AddStdDevInfo(advisories, build, WheelSide.Right, analysis.Right);
 
@@ -53,7 +56,8 @@ public static class WheelAdvisor
                 "max-tension-exceeded",
                 $"Spoke {spoke.Index} is at {kgf:F1} kgf, at or above the rim's stated maximum of {maxKgf:F1} kgf.",
                 side,
-                spoke.Index));
+                spoke.Index,
+                new AdvisoryFigures { Kgf = kgf, ReferenceKgf = maxKgf }));
         }
     }
 
@@ -72,7 +76,8 @@ public static class WheelAdvisor
                 "slack-spoke",
                 $"Spoke {spoke.Index} is at {kgf:F1} kgf - below {build.SlackThresholdFraction:P0} of this side's mean ({sideAnalysis.MeanKgf:F1} kgf). Treat as effectively slack and a fatigue risk regardless of standard deviation.",
                 side,
-                spoke.Index));
+                spoke.Index,
+                new AdvisoryFigures { Kgf = kgf, ReferenceKgf = sideAnalysis.MeanKgf, Fraction = build.SlackThresholdFraction }));
         }
     }
 
@@ -132,21 +137,50 @@ public static class WheelAdvisor
         advisories.Add(new Advisory(
             AdvisorySeverity.Warning,
             "dish-divergence",
-            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} - this suggests a dish error (the hub isn't centred between the dropouts).",
+            $"Measured left/right tension ratio ({measured:F1}%) diverges from the geometric prediction from hub flange offsets ({expected:F1}%) by more than {build.DishDivergenceThresholdFraction:P0} - this suggests a dish error (the rim isn't centred over the hub).",
             null,
-            null));
+            null,
+            new AdvisoryFigures { MeasuredPercent = measured, ExpectedPercent = expected, Fraction = build.DishDivergenceThresholdFraction }));
     }
 
     private static void AddTargetWindowWarning(List<Advisory> advisories, WheelSide side, SideAnalysis sideAnalysis)
     {
         if (sideAnalysis.SampleCount == 0 || !sideAnalysis.IsMeanOutsideTargetWindow) return;
+        if (sideAnalysis.TargetWindow is not { } target) return;
+
+        string basis = target.Basis == TargetWindowBasis.DerivedFromDish
+            ? ", derived from the other side's window and the hub's flange offsets"
+            : "";
 
         advisories.Add(new Advisory(
             AdvisorySeverity.Warning,
             "outside-target-window",
-            $"Mean tension ({sideAnalysis.MeanKgf:F1} kgf) is outside the selected target window.",
+            $"Mean tension ({sideAnalysis.MeanKgf:F1} kgf) is outside this side's target window ({target.Window.MinKgf:F0}-{target.Window.MaxKgf:F0} kgf{basis}).",
             side,
-            null));
+            null,
+            new AdvisoryFigures { Kgf = sideAnalysis.MeanKgf, Window = target.Window, WindowBasis = target.Basis }));
+    }
+
+    /// <summary>A side with readings but no target window only gets evened out around its own mean -
+    /// say so, and say what would give it a window.</summary>
+    private static void AddMissingTargetWindowInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
+    {
+        if (sideAnalysis.SampleCount == 0 || sideAnalysis.TargetWindow is not null) return;
+
+        // Simple mode deliberately has no windows - nothing to point out.
+        if (build.Mode == BuildMode.Simple) return;
+
+        string how = build.DerivedTargetWindowSide == side
+            ? "Enter the hub's flange offsets so it can be derived from the other side's window, or enter one for this side directly."
+            : "Enter one for this side if you want its overall level checked.";
+
+        advisories.Add(new Advisory(
+            AdvisorySeverity.Info,
+            "no-target-window",
+            $"No target window for this side yet - its corrections only even it out around its own mean. {how}",
+            side,
+            null,
+            new AdvisoryFigures { WindowWouldBeDerived = build.DerivedTargetWindowSide == side }));
     }
 
     private static void AddStdDevInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
@@ -165,7 +199,13 @@ public static class WheelAdvisor
             "stddev-elevated",
             $"Standard deviation is {coefficientOfVariation:P0} of the mean - {qualifier}. As a rule of thumb, ±{build.StdDevGoodThresholdFraction:P0} is a well-built wheel.",
             side,
-            null));
+            null,
+            new AdvisoryFigures
+            {
+                Fraction = coefficientOfVariation,
+                GoodFraction = build.StdDevGoodThresholdFraction,
+                AcceptableFraction = build.StdDevAcceptableThresholdFraction,
+            }));
     }
 
     private static void AddPartialSideInfo(List<Advisory> advisories, SpokeBuild build, WheelSide side, SideAnalysis sideAnalysis)
@@ -177,6 +217,7 @@ public static class WheelAdvisor
             "partial-side",
             $"{sideAnalysis.SampleCount} of {build.SpokeCountPerSide} spokes entered - statistics are provisional.",
             side,
-            null));
+            null,
+            new AdvisoryFigures { Count = sideAnalysis.SampleCount, Total = build.SpokeCountPerSide }));
     }
 }
