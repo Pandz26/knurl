@@ -1,0 +1,78 @@
+.knurl-shell {
+    min-height: 100vh;
+    background: var(--knurl-color-surface);
+    color: var(--knurl-color-text);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-base-size);
+    line-height: var(--knurl-text-base-line);
+}
+
+/* Full-width toolbar background; its content is constrained and centred by
+   .knurl-shell__header-inner below, on the same column as .knurl-shell__main, so the brand
+   mark and page content share a left edge instead of the header looking "flush left" while
+   the content below it sits inset. */
+.knurl-shell__header {
+    background: var(--knurl-color-surface-alt);
+    border-bottom: var(--knurl-elevation-1-border);
+}
+
+.knurl-shell__header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--knurl-space-4);
+    max-width: 1100px;
+    margin-inline: auto;
+    padding: var(--knurl-space-3) var(--knurl-space-4);
+}
+
+.knurl-shell__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--knurl-space-2);
+    color: inherit;
+    text-decoration: none;
+}
+
+.knurl-shell__mark {
+    width: 28px;
+    height: 28px;
+    color: var(--knurl-color-brand-mark);
+    flex-shrink: 0;
+}
+
+.knurl-shell__wordmark {
+    font-weight: 600;
+    font-size: var(--knurl-text-md-size);
+    line-height: var(--knurl-text-md-line);
+}
+
+.knurl-shell__title {
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-muted);
+    padding-left: var(--knurl-space-3);
+    border-left: var(--knurl-elevation-1-border);
+}
+
+.knurl-shell__theme-toggle {
+    margin-left: auto;
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-text);
+    background: transparent;
+    border: var(--knurl-elevation-1-border);
+    border-radius: var(--knurl-radius-md);
+    padding: var(--knurl-space-2) var(--knurl-space-3);
+    cursor: pointer;
+}
+
+.knurl-shell__theme-toggle:hover {
+    background: var(--knurl-color-surface);
+}
+
+.knurl-shell__main {
+    max-width: 1100px;
+    margin-inline: auto;
+    padding: var(--knurl-space-4);
+}

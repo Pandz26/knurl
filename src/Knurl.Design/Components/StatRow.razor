@@ -1,0 +1,31 @@
+<div class="knurl-stat-row">
+    <div class="knurl-stat-row__label">
+        <span class="knurl-stat-row__label-text">@Label</span>
+        @if (InfoContent is not null)
+        {
+            <details class="knurl-stat-row__info">
+                <summary aria-label="What is this?">?</summary>
+                <div class="knurl-stat-row__info-content">@InfoContent</div>
+            </details>
+        }
+    </div>
+    <div class="knurl-stat-row__value">
+        @Value
+        @if (!string.IsNullOrEmpty(Unit))
+        {
+            <span class="knurl-stat-row__unit">@Unit</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public RenderFragment? Value { get; set; }
+    [Parameter] public string? Unit { get; set; }
+
+    /// <summary>
+    /// When set, renders a discoverable, touch-friendly disclosure (native &lt;details&gt;, not a
+    /// hover-only tooltip) that reveals this content in place.
+    /// </summary>
+    [Parameter] public RenderFragment? InfoContent { get; set; }
+}

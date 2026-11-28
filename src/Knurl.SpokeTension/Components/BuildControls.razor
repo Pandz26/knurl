@@ -1,0 +1,100 @@
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Core.Profiles
+@using Knurl.SpokeTension.Services
+
+<div class="build-controls">
+    <Select TValue="WheelType" Label="Which wheel?" Options="_wheelTypeOptions" Value="Build.WheelType" ValueChanged="OnWheelTypeChanged" />
+
+    <div class="build-controls__spoke-count">
+        <NumericStepper Label="How many spokes in total?" Value="@((double)Build.SpokeCount)" ValueChanged="OnSpokeCountChanged"
+                         Min="SpokeBuild.MinSpokeCount" Max="SpokeBuild.MaxSpokeCount" Step="2" />
+        <span class="build-controls__hint">@Build.SpokeCountPerSide on each side</span>
+    </div>
+
+    <Select TValue="EntryMode" Label="@(Advanced ? "What does your meter show? (entry mode)" : "What does your meter show?")"
+            Options="_entryModeOptions" Value="Build.EntryMode" ValueChanged="OnEntryModeChanged" />
+
+    @if (Build.EntryMode == EntryMode.MeterReading)
+    {
+        <Select TValue="string" Label="@(Advanced ? "Spoke type (meter profile)" : "Spoke type")" Options="_profileOptions"
+                Value="Build.SpokeProfileId" ValueChanged="OnProfileChanged" />
+    }
+
+    @if (Advanced)
+    {
+        <Select TValue="VarianceTolerance" Label="How even? (variance tolerance)" Options="_varianceOptions" Value="Build.Variance" ValueChanged="OnVarianceChanged" />
+    }
+</div>
+
+<p class="build-controls__note">@WheelSideLabels.SidesNote(Build.WheelType)</p>
+
+@code {
+    [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
+    [Parameter] public IReadOnlyList<SpokeProfile> Profiles { get; set; } = [];
+    [Parameter] public bool Advanced { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private List<SelectOption<string>> _profileOptions = [];
+
+    private readonly List<SelectOption<EntryMode>> _entryModeOptions =
+    [
+        new(EntryMode.MeterReading, "A number I look up on its chart"),
+        new(EntryMode.DirectKgf, "Tension in kgf"),
+    ];
+
+    private readonly List<SelectOption<WheelType>> _wheelTypeOptions =
+    [
+        new(WheelType.Rear, WheelSideLabels.DisplayName(WheelType.Rear)),
+        new(WheelType.FrontDisc, WheelSideLabels.DisplayName(WheelType.FrontDisc)),
+        new(WheelType.FrontRimBrake, WheelSideLabels.DisplayName(WheelType.FrontRimBrake)),
+    ];
+
+    private readonly List<SelectOption<VarianceTolerance>> _varianceOptions =
+    [
+        new(VarianceTolerance.Ten, "Within ±10%"),
+        new(VarianceTolerance.Fifteen, "Within ±15%"),
+        new(VarianceTolerance.Twenty, "Within ±20%"),
+        new(VarianceTolerance.TwentyFive, "Within ±25%"),
+    ];
+
+    protected override void OnParametersSet()
+    {
+        _profileOptions = Profiles.Select(p => new SelectOption<string>(p.Id, p.DisplayName)).ToList();
+    }
+
+    private Task NotifyChanged() => OnChanged.InvokeAsync();
+
+    private Task OnSpokeCountChanged(double? value)
+    {
+        Build.SpokeCount = (int)(value ?? SpokeBuild.DefaultSpokeCount);
+        return NotifyChanged();
+    }
+
+    private Task OnWheelTypeChanged(WheelType value)
+    {
+        Build.WheelType = value;
+        return NotifyChanged();
+    }
+
+    private Task OnEntryModeChanged(EntryMode value)
+    {
+        Build.EntryMode = value;
+        if (value == EntryMode.MeterReading && string.IsNullOrEmpty(Build.SpokeProfileId) && Profiles.Count > 0)
+        {
+            Build.SpokeProfileId = Profiles[0].Id;
+        }
+        return NotifyChanged();
+    }
+
+    private Task OnProfileChanged(string? value)
+    {
+        Build.SpokeProfileId = value ?? "";
+        return NotifyChanged();
+    }
+
+    private Task OnVarianceChanged(VarianceTolerance value)
+    {
+        Build.Variance = value;
+        return NotifyChanged();
+    }
+}

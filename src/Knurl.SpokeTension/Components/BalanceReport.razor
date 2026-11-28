@@ -1,0 +1,94 @@
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Balance
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Services
+
+<div class="balance-report">
+    @if (Plan is null || !Plan.AnyEntered)
+    {
+        <p class="balance-report__empty">
+            Enter a reading for each spoke on both sides. This will then tell you which spokes to
+            tighten or loosen, and by how much.
+        </p>
+    }
+    else
+    {
+        @if (Alerts.Count > 0)
+        {
+            <ul class="balance-report__alerts">
+                @foreach (var advisory in Alerts)
+                {
+                    <li class="balance-report__alert">
+                        <Badge Variant="BadgeVariantFor(advisory.Severity)">@SeverityLabel(advisory.Severity)</Badge>
+                        <span>@AdvisoryText.For(advisory, Build.WheelType)</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        <ul class="balance-report__sides">
+            <li>@BalanceText.SideSummary(Plan.For(WheelSide.Right), Build.WheelType, Build.Variance.ToFraction())</li>
+            <li>@BalanceText.SideSummary(Plan.For(WheelSide.Left), Build.WheelType, Build.Variance.ToFraction())</li>
+        </ul>
+
+        @if (Plan.Steps.Count > 0)
+        {
+            <h3 class="balance-report__title">Steps, in order</h3>
+            <ol class="balance-report__steps">
+                @foreach (var step in Plan.Steps)
+                {
+                    <li>@BalanceText.Step(step, Build.WheelType, Build.SuggestedTurnStep)</li>
+                }
+            </ol>
+
+            <div class="balance-report__tips">
+                <p>
+                    <strong>Re-measure as you go.</strong> Turning one spoke changes its neighbours too,
+                    so measure the whole side again after a few adjustments instead of working straight
+                    down the list.
+                </p>
+                <p>
+                    <strong>Which way is tighter?</strong> Looking at the nipple from the tyre side of
+                    the rim, clockwise tightens. From the hub side, where your spoke wrench usually is,
+                    that same turn looks anticlockwise.
+                </p>
+            </div>
+        }
+    }
+
+    @if (Build.Mode == BuildMode.Simple)
+    {
+        <p class="balance-report__limit">
+            Simple mode evens out each side. It doesn't check whether the wheel is tight enough
+            overall. To check that, turn on Advanced options and set a target tension from your rim
+            maker.
+        </p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
+    [Parameter] public BalancePlan? Plan { get; set; }
+    [Parameter] public IReadOnlyList<Advisory> Advisories { get; set; } = [];
+
+    /// <summary>Everything worth reading, most serious first. Partial-side notes are left out: the
+    /// per-side summary line already says how many spokes are in.</summary>
+    private IReadOnlyList<Advisory> Alerts => Advisories
+        .Where(a => a.Code != "partial-side")
+        .OrderBy(a => a.Severity switch { AdvisorySeverity.Danger => 0, AdvisorySeverity.Warning => 1, _ => 2 })
+        .ToList();
+
+    private static BadgeVariant BadgeVariantFor(AdvisorySeverity severity) => severity switch
+    {
+        AdvisorySeverity.Danger => BadgeVariant.Fail,
+        AdvisorySeverity.Warning => BadgeVariant.Warn,
+        _ => BadgeVariant.Info,
+    };
+
+    private static string SeverityLabel(AdvisorySeverity severity) => severity switch
+    {
+        AdvisorySeverity.Danger => "Important",
+        AdvisorySeverity.Warning => "Check",
+        _ => "Note",
+    };
+}

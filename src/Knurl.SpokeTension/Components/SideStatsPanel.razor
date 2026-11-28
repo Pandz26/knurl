@@ -1,0 +1,55 @@
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Explanations
+
+<h3 class="side-stats__title">@Label</h3>
+
+@if (Analysis is null || Analysis.SampleCount == 0)
+{
+    <p class="side-stats__empty">No readings entered yet.</p>
+}
+else
+{
+    <StatPanel>
+        <StatRow Label="Average (mean)" Unit="kgf">
+            <Value>@Analysis.MeanKgf.ToString("F1")</Value>
+            <InfoContent>@Explain("mean")</InfoContent>
+        </StatRow>
+
+        <StatRow Label="Evenness (std dev)" Unit="kgf">
+            <Value>@(Analysis.SampleCount >= 2 ? Analysis.StdDevKgf.ToString("F1") : "-")</Value>
+            <InfoContent>@Explain("stddev")</InfoContent>
+        </StatRow>
+
+        <StatRow Label="OK range (tolerance band)" Unit="kgf">
+            <Value>@Analysis.LowerLimitKgf.ToString("F1") - @Analysis.UpperLimitKgf.ToString("F1")</Value>
+            <InfoContent>@Explain("limits")</InfoContent>
+        </StatRow>
+
+        @if (Analysis.LowerLimitReading is { IsOk: true } lowerReading && Analysis.UpperLimitReading is { IsOk: true } upperReading)
+        {
+            <StatRow Label="OK range on your meter" Unit="reading">
+                <Value>@lowerReading.Value.ToString("F1") - @upperReading.Value.ToString("F1")</Value>
+                <InfoContent>@Explain("limits")</InfoContent>
+            </StatRow>
+        }
+
+        <StatRow Label="@(Analysis.TargetWindow?.Basis == TargetWindowBasis.DerivedFromDish ? "Target tension (derived window)" : "Target tension (target window)")" Unit="kgf">
+            <Value>@(Analysis.TargetWindow is { } target ? $"{target.Window.MinKgf:F0} - {target.Window.MaxKgf:F0}" : "-")</Value>
+            <InfoContent>@Explain("target-window")</InfoContent>
+        </StatRow>
+
+        <StatRow Label="Spoke length" Unit="mm">
+            <Value>@(SpokeLengthMm is double length ? length.ToString("F1") : "-")</Value>
+            <InfoContent>@Explain("spoke-length")</InfoContent>
+        </StatRow>
+    </StatPanel>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public SideAnalysis? Analysis { get; set; }
+    [Parameter] public double? SpokeLengthMm { get; set; }
+
+    private static string Explain(string key) =>
+        StatExplanations.All.TryGetValue(key, out var explanation) ? explanation.Summary : "";
+}

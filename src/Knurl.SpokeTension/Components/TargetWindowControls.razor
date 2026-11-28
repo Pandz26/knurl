@@ -1,0 +1,183 @@
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Domain
+@using Knurl.SpokeTension.Core.Presets
+@using Knurl.SpokeTension.Services
+
+<div class="target-controls">
+    <h3 class="target-controls__title">Target tension (target window)</h3>
+    <p class="target-controls__caveat">
+        Each side gets its own window: a dished wheel's two sides are meant to run different
+        tensions, so one window can't judge both. Your rim manufacturer's spec always overrides
+        anything here.
+    </p>
+
+    <div class="target-controls__preset">
+        <Select TValue="string" Label="Preset" Options="_presetOptions" Value="_selectedPresetId" ValueChanged="OnPresetChanged" />
+    </div>
+
+    @if (_selectedPreset is not null)
+    {
+        <p class="target-controls__note">
+            <strong>@_selectedPreset.DisplayName:</strong> @_selectedPreset.Note
+            @if (_selectedPreset.SourceUrl is not null)
+            {
+                <text> - </text>
+                <a href="@_selectedPreset.SourceUrl" target="_blank" rel="noopener noreferrer">source</a>
+            }
+            @if (_selectedPreset.MinKgf is not null)
+            {
+                <text> Applied to: @PresetSidesText.</text>
+            }
+        </p>
+    }
+
+    <div class="target-controls__sides">
+        @foreach (var side in SideOrder)
+        {
+            var current = side;
+            <div class="target-controls__side">
+                <h4 class="target-controls__side-title">@Label(current)</h4>
+
+                <Select TValue="bool" Label="Window" Options="ModeOptions(current)"
+                        Value="IsDerived(current)" ValueChanged="v => OnModeChanged(current, v)" />
+
+                @if (IsDerived(current))
+                {
+                    <p class="target-controls__derived">@DerivedText(current)</p>
+                }
+                else
+                {
+                    <div class="target-controls__fields">
+                        <NumericStepper Label="Min (kgf)" Value="_min[current]" ValueChanged="v => OnMinChanged(current, v)" Min="0" Step="5" />
+                        <NumericStepper Label="Max (kgf)" Value="_max[current]" ValueChanged="v => OnMaxChanged(current, v)" Min="0" Step="5" />
+                    </div>
+                    @if (_min[current] is double min && _max[current] is double max && min >= max)
+                    {
+                        <p class="target-controls__invalid">Min must be below max - no window is applied to this side until it is.</p>
+                    }
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SpokeBuild Build { get; set; } = null!;
+    [Parameter] public IReadOnlyList<TensionTargetPreset> Presets { get; set; } = [];
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>The drive/rotor side (Right) first - it's the side published presets describe.</summary>
+    private static readonly WheelSide[] SideOrder = [WheelSide.Right, WheelSide.Left];
+
+    private SpokeBuild? _syncedBuild;
+    private readonly Dictionary<WheelSide, double?> _min = new() { [WheelSide.Left] = null, [WheelSide.Right] = null };
+    private readonly Dictionary<WheelSide, double?> _max = new() { [WheelSide.Left] = null, [WheelSide.Right] = null };
+    private string _selectedPresetId = "";
+    private TensionTargetPreset? _selectedPreset;
+    private List<SelectOption<string>> _presetOptions = [];
+
+    protected override void OnParametersSet()
+    {
+        _presetOptions = [new SelectOption<string>("", "Custom"), .. Presets.Select(p => new SelectOption<string>(p.Id, p.DisplayName))];
+
+        if (!ReferenceEquals(_syncedBuild, Build))
+        {
+            _syncedBuild = Build;
+            _selectedPresetId = "";
+            _selectedPreset = null;
+            SyncFieldsFromBuild();
+        }
+    }
+
+    private void SyncFieldsFromBuild()
+    {
+        foreach (var side in SideOrder)
+        {
+            var window = Build.GetEnteredTargetWindow(side);
+            _min[side] = window?.MinKgf;
+            _max[side] = window?.MaxKgf;
+        }
+    }
+
+    private string Label(WheelSide side) => WheelSideLabels.For(Build.WheelType, side, withTechnical: true);
+
+    private static WheelSide Other(WheelSide side) => side == WheelSide.Left ? WheelSide.Right : WheelSide.Left;
+
+    private bool IsDerived(WheelSide side) => Build.DerivedTargetWindowSide == side;
+
+    private List<SelectOption<bool>> ModeOptions(WheelSide side) =>
+    [
+        new(false, "Enter a window"),
+        new(true, $"Derive from {Label(Other(side))} via hub dish"),
+    ];
+
+    private string PresetSidesText => string.Join(" and ", PresetTargetSides().Select(Label));
+
+    /// <summary>Published presets are drive-side figures, so they land on the drive/rotor side;
+    /// on a symmetric front rim-brake wheel they also land on the other side unless it's derived.</summary>
+    private IEnumerable<WheelSide> PresetTargetSides()
+    {
+        foreach (var side in WheelSideLabels.PresetSides(Build.WheelType))
+        {
+            if (!IsDerived(side)) yield return side;
+        }
+    }
+
+    private string DerivedText(WheelSide side)
+    {
+        if (TargetWindowResolver.Resolve(Build, side) is { } resolved)
+            return $"{resolved.Window.MinKgf:F0}-{resolved.Window.MaxKgf:F0} kgf, from {Label(Other(side))}'s window scaled by the hub's flange offsets. An estimate from a simplified model - measured dish is the ground truth.";
+
+        if (Build.GetEnteredTargetWindow(Other(side)) is null)
+            return $"Needs a window on {Label(Other(side))} to derive from.";
+
+        return "Needs the hub's flange offsets - fill in \"Hub, rim & lacing\" below. Until then this side has no window.";
+    }
+
+    private Task OnPresetChanged(string? value)
+    {
+        _selectedPresetId = value ?? "";
+        _selectedPreset = Presets.FirstOrDefault(p => p.Id == _selectedPresetId);
+
+        if (_selectedPreset is not { MinKgf: double min, MaxKgf: double max }) return Task.CompletedTask;
+
+        foreach (var side in PresetTargetSides())
+        {
+            Build.SetEnteredTargetWindow(side, new TargetWindow(min, max));
+        }
+        SyncFieldsFromBuild();
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task OnModeChanged(WheelSide side, bool derive)
+    {
+        if (derive) Build.DerivedTargetWindowSide = side;
+        else if (Build.DerivedTargetWindowSide == side) Build.DerivedTargetWindowSide = null;
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task OnMinChanged(WheelSide side, double? value)
+    {
+        _min[side] = value;
+        return ApplyFields(side);
+    }
+
+    private Task OnMaxChanged(WheelSide side, double? value)
+    {
+        _max[side] = value;
+        return ApplyFields(side);
+    }
+
+    /// <summary>A side only gets a window once both ends are in and min &lt; max - a half-entered
+    /// or inverted window would otherwise flag every mean as out of range.</summary>
+    private Task ApplyFields(WheelSide side)
+    {
+        _selectedPresetId = "";
+        _selectedPreset = null;
+
+        Build.SetEnteredTargetWindow(side, _min[side] is double min && _max[side] is double max && min < max
+            ? new TargetWindow(min, max)
+            : null);
+        return OnChanged.InvokeAsync();
+    }
+}

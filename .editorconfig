@@ -18,7 +18,7 @@ trim_trailing_whitespace = false
 
 # C# conventions
 # Nullable reference types and Release-configuration "warnings as errors" are
-# project-level settings (not expressible in .editorconfig) — they belong in
+# project-level settings (not expressible in .editorconfig) - they belong in
 # Directory.Build.props once the solution is scaffolded. This file governs
 # code style only.
 [*.cs]

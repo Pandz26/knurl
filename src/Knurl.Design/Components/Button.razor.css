@@ -1,0 +1,52 @@
+.knurl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--knurl-space-2);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-base-size);
+    line-height: var(--knurl-text-base-line);
+    font-weight: 600;
+    padding: var(--knurl-space-2) var(--knurl-space-4);
+    border-radius: var(--knurl-radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+/* Overrides every variant below regardless of source order: ".knurl-button:disabled" has
+   higher specificity than ".knurl-button--*" alone (two class-equivalents vs. one), so a
+   disabled button always recedes to a muted, neutral treatment instead of a faded version
+   of its variant colour. */
+.knurl-button:disabled {
+    cursor: not-allowed;
+    background: var(--knurl-color-surface-alt);
+    color: var(--knurl-color-muted);
+    border-color: transparent;
+}
+
+.knurl-button--primary {
+    background: var(--knurl-color-primary);
+    color: var(--knurl-color-surface);
+}
+
+.knurl-button--secondary {
+    background: var(--knurl-color-surface-alt);
+    color: var(--knurl-color-text);
+    border-color: var(--knurl-color-muted);
+}
+
+.knurl-button--ghost {
+    background: transparent;
+    color: var(--knurl-color-text);
+    border-color: transparent;
+}
+
+.knurl-button--ghost:hover:not(:disabled) {
+    background: var(--knurl-color-surface-alt);
+}
+
+.knurl-button--danger {
+    background: transparent;
+    color: var(--knurl-color-fail);
+    border-color: var(--knurl-color-fail);
+}

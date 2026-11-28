@@ -1,0 +1,13 @@
+.side-stats__title {
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-md-size);
+    line-height: var(--knurl-text-md-line);
+    margin: 0 0 var(--knurl-space-2) 0;
+}
+
+.side-stats__empty {
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-sm-size);
+    line-height: var(--knurl-text-sm-line);
+    color: var(--knurl-color-muted);
+}

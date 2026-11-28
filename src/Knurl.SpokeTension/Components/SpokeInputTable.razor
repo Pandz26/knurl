@@ -1,0 +1,122 @@
+@using System.Globalization
+@using Knurl.SpokeTension.Core.Analysis
+@using Knurl.SpokeTension.Core.Balance
+@using Knurl.SpokeTension.Core.Conversion
+@using Knurl.SpokeTension.Core.Domain
+
+<div class="spoke-table">
+    <div class="spoke-table__header">
+        <h3 class="spoke-table__title">@Label</h3>
+        <Button Variant="ButtonVariant.Ghost" OnClick="ClearSide">Clear side</Button>
+    </div>
+    <div class="spoke-table__scroll">
+        <table class="spoke-table__table">
+            <thead>
+                <tr>
+                    <th>Spoke</th>
+                    <th>@(EntryMode == EntryMode.MeterReading ? "Meter reading" : "Tension (kgf)")</th>
+                    @if (EntryMode == EntryMode.MeterReading)
+                    {
+                        <th>Tension (kgf)</th>
+                    }
+                    <th>What to do</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < SpokeCount; i++)
+                {
+                    int index = i;
+                    var spoke = Analysis is not null && Analysis.Spokes.Count > index ? Analysis.Spokes[index] : null;
+                    var instruction = Balance is not null && Balance.Spokes.Count > index ? Balance.Spokes[index] : null;
+                    <tr>
+                        <td class="spoke-table__index">@(index + 1)</td>
+                        <td>
+                            <input type="text" inputmode="decimal" class="spoke-table__input"
+                                   aria-label="@($"{Label}, spoke {index + 1}")"
+                                   value="@FormatReading(index)"
+                                   @onchange="e => OnReadingChanged(index, e)" />
+                        </td>
+                        @if (EntryMode == EntryMode.MeterReading)
+                        {
+                            <td class="spoke-table__kgf">@(spoke?.Kgf is double kgf ? kgf.ToString("F1") : "-")</td>
+                        }
+                        <td>
+                            @if (instruction is { Action: not BalanceAction.NotEntered })
+                            {
+                                <Badge Variant="BadgeVariantFor(instruction.Action)">@ActionLabel(instruction.Action)</Badge>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public SpokeSide SpokeSide { get; set; } = null!;
+    [Parameter] public int SpokeCount { get; set; }
+    [Parameter] public EntryMode EntryMode { get; set; }
+    [Parameter] public SideAnalysis? Analysis { get; set; }
+    [Parameter] public SideBalance? Balance { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string FormatReading(int index)
+    {
+        double? value = index < SpokeSide.Readings.Count ? SpokeSide.Readings[index] : null;
+        return value?.ToString(CultureInfo.InvariantCulture) ?? "";
+    }
+
+    private Task OnReadingChanged(int index, ChangeEventArgs e)
+    {
+        EnsureCapacity(index);
+        // Accept a comma as the decimal mark too ("22,5"), as typed in much of the world.
+        string? text = e.Value?.ToString()?.Trim().Replace(',', '.');
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SpokeSide.Readings[index] = null;
+        }
+        else if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) && parsed >= 0)
+        {
+            SpokeSide.Readings[index] = EntryMode == EntryMode.MeterReading
+                ? TensionConverter.RoundToReadingStep(parsed)
+                : parsed;
+        }
+        // Anything else (text, a negative number) is rejected, keeping the previous value.
+
+        return OnChanged.InvokeAsync();
+    }
+
+    private void EnsureCapacity(int index)
+    {
+        while (SpokeSide.Readings.Count <= index)
+        {
+            SpokeSide.Readings.Add(null);
+        }
+    }
+
+    private Task ClearSide()
+    {
+        SpokeSide.Readings.Clear();
+        return OnChanged.InvokeAsync();
+    }
+
+    private static BadgeVariant BadgeVariantFor(BalanceAction action) => action switch
+    {
+        BalanceAction.Ok => BadgeVariant.Pass,
+        BalanceAction.Tighten or BalanceAction.Loosen => BadgeVariant.Warn,
+        BalanceAction.CheckReading => BadgeVariant.Fail,
+        _ => BadgeVariant.Neutral,
+    };
+
+    private static string ActionLabel(BalanceAction action) => action switch
+    {
+        BalanceAction.Ok => "OK",
+        BalanceAction.Tighten => "Tighten",
+        BalanceAction.Loosen => "Loosen",
+        BalanceAction.CheckReading => "Check reading",
+        _ => "-",
+    };
+}

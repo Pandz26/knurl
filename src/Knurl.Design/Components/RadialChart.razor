@@ -1,0 +1,177 @@
+@using System.Globalization
+
+<div class="knurl-radial-chart">
+    <svg viewBox="0 0 320 320" role="img" aria-labelledby="@_titleId" aria-describedby="@_descId" class="knurl-radial-chart__svg">
+        <title id="@_titleId">@Title</title>
+
+        @foreach (var (radius, value) in GuideRings())
+        {
+            <circle cx="@F(Center)" cy="@F(Center)" r="@F(radius)" class="knurl-radial-chart__guide" />
+            @* Razor reserves the literal "<text>" tag name and won't allow attributes on it, so
+               this one element is built as a raw string instead - styled inline (var() resolves
+               via normal CSS inheritance regardless) rather than via scoped CSS, since a
+               MarkupString's content never receives the compiler's scope attribute. *@
+            @((MarkupString)GuideLabelMarkup(Center + 4, Center - radius + 3, FormatGuideValue(value)))
+        }
+
+        @foreach (var series in Series.Where(HasData))
+        {
+            string bandPath = BandPathFor(series);
+            if (!string.IsNullOrEmpty(bandPath))
+            {
+                <path d="@bandPath" fill="var(@series.ColorVar)" fill-opacity="0.12" fill-rule="evenodd" />
+            }
+        }
+
+        @foreach (var series in Series.Where(s => HasData(s) && s.Mean is not null))
+        {
+            <circle cx="@F(Center)" cy="@F(Center)" r="@F(RadiusFor(series.Mean!.Value))"
+                    fill="none" stroke="var(@series.ColorVar)" stroke-width="1.5" stroke-dasharray="4 3" />
+        }
+
+        @foreach (var series in Series.Where(HasData))
+        {
+            <polygon points="@PolygonPointsFor(series)" fill="none" stroke="var(@series.ColorVar)" stroke-width="2" stroke-linejoin="round" />
+
+            @for (int i = 0; i < series.Points.Count && i < PointCount; i++)
+            {
+                var point = series.Points[i];
+                if (point.Value is not double v) { continue; }
+                var (x, y) = PointFor(i, RadiusFor(v));
+
+                @if (point.OutOfRange)
+                {
+                    <circle cx="@F(x)" cy="@F(y)" r="5" fill="var(--knurl-color-fail)" stroke="var(--knurl-color-surface)" stroke-width="1" />
+                }
+                else
+                {
+                    <circle cx="@F(x)" cy="@F(y)" r="3" fill="var(@series.ColorVar)" />
+                }
+            }
+        }
+    </svg>
+
+    <div id="@_descId" class="knurl-radial-chart__sr-only">
+        @foreach (var series in Series)
+        {
+            <p>@DescribeSeries(series)</p>
+        }
+    </div>
+
+    @if (Series.Count > 0)
+    {
+        <ul class="knurl-radial-chart__legend">
+            @foreach (var series in Series)
+            {
+                <li class="knurl-radial-chart__legend-item">
+                    <span class="knurl-radial-chart__swatch" style="background: var(@series.ColorVar);"></span>
+                    @series.Label
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const double Center = 160;
+    private const double ChartRadius = 110;
+    private const int GuideRingCount = 4;
+
+    private readonly string _titleId = $"knurl-radial-chart-title-{Guid.NewGuid():N}";
+    private readonly string _descId = $"knurl-radial-chart-desc-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired] public int PointCount { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<RadialChartSeries> Series { get; set; } = [];
+    [Parameter, EditorRequired] public double MaxValue { get; set; }
+    [Parameter] public string? Unit { get; set; }
+    [Parameter] public string Title { get; set; } = "Radial chart";
+
+    /// <summary>Rounds a raw maximum up to a visually clean axis ceiling (e.g. 118 -&gt; 120), so
+    /// the caller doesn't have to invent its own "nice number" rounding.</summary>
+    public static double RoundUpAxisMax(double rawMax)
+    {
+        if (rawMax <= 0) return 10;
+
+        double step = rawMax switch
+        {
+            <= 50 => 10,
+            <= 100 => 20,
+            <= 300 => 25,
+            _ => 50,
+        };
+
+        return Math.Ceiling(rawMax / step) * step;
+    }
+
+    private static string F(double value) => value.ToString("F2", CultureInfo.InvariantCulture);
+
+    private double RadiusFor(double value) => Math.Clamp(MaxValue == 0 ? 0 : value / MaxValue, 0, 1) * ChartRadius;
+
+    private (double X, double Y) PointFor(int index, double radius)
+    {
+        double angle = 2 * Math.PI * index / PointCount;
+        double x = Center + (radius * Math.Sin(angle));
+        double y = Center - (radius * Math.Cos(angle));
+        return (x, y);
+    }
+
+    private static bool HasData(RadialChartSeries series) => series.Points.Any(p => p.Value.HasValue);
+
+    private IEnumerable<(double Radius, double Value)> GuideRings()
+    {
+        for (int i = 1; i <= GuideRingCount; i++)
+        {
+            double value = MaxValue * i / GuideRingCount;
+            yield return (RadiusFor(value), value);
+        }
+    }
+
+    private string FormatGuideValue(double value)
+    {
+        string text = value.ToString("F0", CultureInfo.InvariantCulture);
+        return string.IsNullOrEmpty(Unit) ? text : $"{text} {Unit}";
+    }
+
+    private static string GuideLabelMarkup(double x, double y, string text)
+    {
+        string safeText = System.Net.WebUtility.HtmlEncode(text);
+        return $"<text x=\"{F(x)}\" y=\"{F(y)}\" style=\"fill:var(--knurl-color-muted);font-family:var(--knurl-font-ui);font-size:10px;\">{safeText}</text>";
+    }
+
+    private string PolygonPointsFor(RadialChartSeries series)
+    {
+        var coords = new List<string>();
+        for (int i = 0; i < series.Points.Count && i < PointCount; i++)
+        {
+            if (series.Points[i].Value is not double v) continue;
+            var (x, y) = PointFor(i, RadiusFor(v));
+            coords.Add($"{F(x)},{F(y)}");
+        }
+        return string.Join(" ", coords);
+    }
+
+    private static string CirclePathData(double cx, double cy, double r) =>
+        $"M {F(cx - r)},{F(cy)} A {F(r)},{F(r)} 0 1,0 {F(cx + r)},{F(cy)} A {F(r)},{F(r)} 0 1,0 {F(cx - r)},{F(cy)} Z";
+
+    private string BandPathFor(RadialChartSeries series)
+    {
+        if (series.LowerLimit is not double lower || series.UpperLimit is not double upper) return "";
+
+        double rOuter = RadiusFor(upper);
+        double rInner = RadiusFor(lower);
+        return $"{CirclePathData(Center, Center, rOuter)} {CirclePathData(Center, Center, rInner)}";
+    }
+
+    private string DescribeSeries(RadialChartSeries series)
+    {
+        var values = series.Points.Where(p => p.Value.HasValue).Select(p => p.Value!.Value).ToList();
+        if (values.Count == 0) return $"{series.Label}: no data entered.";
+
+        string unitSuffix = string.IsNullOrEmpty(Unit) ? "" : $" {Unit}";
+        int outOfRangeCount = series.Points.Count(p => p.OutOfRange);
+        string meanText = series.Mean is double m ? $", mean {m.ToString("F1", CultureInfo.InvariantCulture)}{unitSuffix}" : "";
+        string rangeText = $"range {values.Min().ToString("F1", CultureInfo.InvariantCulture)} to {values.Max().ToString("F1", CultureInfo.InvariantCulture)}{unitSuffix}";
+
+        return $"{series.Label}: {values.Count} of {PointCount} entered{meanText}, {rangeText}, {outOfRangeCount} outside tolerance.";
+    }
+}

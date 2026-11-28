@@ -1,0 +1,11 @@
+.knurl-menu__label {
+    margin-top: var(--knurl-space-1);
+    padding: var(--knurl-space-2) var(--knurl-space-3) var(--knurl-space-1);
+    border-top: var(--knurl-elevation-1-border);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-xs-size);
+    line-height: var(--knurl-text-xs-line);
+    color: var(--knurl-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}

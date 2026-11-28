@@ -1,0 +1,101 @@
+@* A button that opens a list of actions. Escape or a click outside closes it; arrow keys, Home and
+   End move between items; focus goes to the first item on open and back to the button on close. *@
+<div class="knurl-menu">
+    <button type="button" class="knurl-menu__trigger" @ref="_trigger"
+            aria-haspopup="menu" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_panelId"
+            @onclick="Toggle">
+        @Label <span class="knurl-menu__caret" aria-hidden="true">&#9662;</span>
+    </button>
+
+    @if (_open)
+    {
+        <div class="knurl-menu__backdrop" @onclick="CloseAsync"></div>
+        <div id="@_panelId" class="knurl-menu__panel" role="menu" aria-label="@Label" @onkeydown="OnKeyDown">
+            <CascadingValue Value="this" IsFixed="true">
+                @ChildContent
+            </CascadingValue>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _panelId = $"knurl-menu-{Guid.NewGuid():N}";
+    private readonly List<MenuItem> _items = [];
+    private ElementReference _trigger;
+    private bool _open;
+    private bool _focusFirstOnRender;
+    private bool _focusTriggerOnRender;
+    private int _focusedIndex = -1;
+
+    [Parameter] public string Label { get; set; } = "Menu";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    internal void Register(MenuItem item)
+    {
+        if (!_items.Contains(item)) _items.Add(item);
+    }
+
+    internal void Unregister(MenuItem item) => _items.Remove(item);
+
+    internal void NotifyFocused(MenuItem item) => _focusedIndex = _items.IndexOf(item);
+
+    private void Toggle()
+    {
+        if (_open)
+        {
+            _open = false;
+            return;
+        }
+
+        _open = true;
+        _focusFirstOnRender = true;
+    }
+
+    /// <summary>Closes the menu and returns focus to its button.</summary>
+    public Task CloseAsync()
+    {
+        if (!_open) return Task.CompletedTask;
+
+        _open = false;
+        _focusTriggerOnRender = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        var focusable = _items.Where(i => !i.Disabled).ToList();
+        if (e.Key == "Escape")
+        {
+            await CloseAsync();
+            return;
+        }
+        if (focusable.Count == 0) return;
+
+        int current = _focusedIndex >= 0 && _focusedIndex < _items.Count ? focusable.IndexOf(_items[_focusedIndex]) : -1;
+        int next = e.Key switch
+        {
+            "ArrowDown" => (current + 1) % focusable.Count,
+            "ArrowUp" => current <= 0 ? focusable.Count - 1 : current - 1,
+            "Home" => 0,
+            "End" => focusable.Count - 1,
+            _ => -1,
+        };
+        if (next >= 0) await focusable[next].FocusAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusFirstOnRender)
+        {
+            _focusFirstOnRender = false;
+            if (_items.FirstOrDefault(i => !i.Disabled) is { } first) await first.FocusAsync();
+        }
+
+        if (_focusTriggerOnRender)
+        {
+            _focusTriggerOnRender = false;
+            await _trigger.FocusAsync();
+        }
+    }
+}

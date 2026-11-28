@@ -1,0 +1,43 @@
+.knurl-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--knurl-space-2);
+    border-radius: var(--knurl-radius-sm);
+    font-family: var(--knurl-font-ui);
+    font-size: var(--knurl-text-xs-size);
+    line-height: var(--knurl-text-md-line);
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+
+.knurl-badge--neutral {
+    background: var(--knurl-color-surface-alt);
+    color: var(--knurl-color-muted);
+}
+
+.knurl-badge--pass {
+    background: transparent;
+    color: var(--knurl-color-pass);
+    border-color: var(--knurl-color-pass);
+}
+
+.knurl-badge--warn {
+    background: transparent;
+    color: var(--knurl-color-warn);
+    border-color: var(--knurl-color-warn);
+}
+
+/* Filled, not outlined like Pass/Info/Warn: this is the danger tier (spoke fail, and Core's
+   AdvisorySeverity.Danger once the app UI wires that up), and needs to scan fastest across a
+   full table of rows - a solid block of colour reads faster at a glance than an outline. */
+.knurl-badge--fail {
+    background: var(--knurl-color-fail);
+    color: var(--knurl-color-surface);
+}
+
+.knurl-badge--info {
+    background: transparent;
+    color: var(--knurl-color-accent);
+    border-color: var(--knurl-color-accent);
+}
